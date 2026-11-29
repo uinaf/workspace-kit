@@ -19,5 +19,4 @@ peerDependencyRules:
     vite: "*"
     vitest: "*"
 minimumReleaseAgeExclude:
-  - "@putdotio/*"
   - "@uinaf/*"
