@@ -195,7 +195,7 @@ catalogs:
 
 overrides:
   brace-expansion@>=4.0.0 <5.0.9: 5.1.0
-  postcss@<=8.5.22: 8.5.33
+  postcss@<=8.5.22: 8.5.34
   vite@*: npm:@voidzero-dev/vite-plus-core@8.3.8001
   vitest@*: 5.1.1
 
