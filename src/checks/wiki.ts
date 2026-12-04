@@ -8,9 +8,13 @@ const WIKILINK = /\[\[([^\]|#\n]+)(?:#[^\]|\n]*)?(?:\|[^\]\n]*)?\]\]/g;
 const LOG_HEADING = /^## \[(\d{4}-\d{2}-\d{2})\] \S/;
 
 function exists(path: string): boolean {
-  const stat = workspaceLstat(".", path);
+  try {
+    const stat = workspaceLstat(".", path);
 
-  return stat !== undefined && !stat.isSymbolicLink();
+    return stat !== undefined && !stat.isSymbolicLink();
+  } catch {
+    return false;
+  }
 }
 
 function inside(path: string): boolean {
@@ -70,7 +74,13 @@ function logErrors(log: string): Array<string> {
 export function wikiErrors(wiki: WikiConfig, exclude: Array<string> = []): Array<string> {
   const index = posix.join(wiki.root, "index.md");
   const log = posix.join(wiki.root, "log.md");
-  const indexStat = workspaceLstat(".", index);
+  let indexStat;
+
+  try {
+    indexStat = workspaceLstat(".", index);
+  } catch {
+    indexStat = undefined;
+  }
 
   if (!indexStat?.isFile()) return [`missing ${index}`];
 

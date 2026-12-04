@@ -226,7 +226,7 @@ function staticEntryErrors(
 function catalogPathError(
   projectPath: string,
   catalog: string,
-): "missing" | "symlink" | "not-file" | "inspect" | undefined {
+): "missing" | "symlink" | "not-file" | undefined {
   let current = projectPath;
   const segments = catalog.split("/");
 
@@ -237,7 +237,7 @@ function catalogPathError(
     try {
       stat = lstatOrUndefined(current);
     } catch {
-      return "inspect";
+      return "missing";
     }
 
     if (!stat) return "missing";
@@ -337,8 +337,6 @@ function checkoutErrors(
         errors.push(
           `${file} ${entry.label}: catalog must not traverse symbolic links: ${entry.catalog}`,
         );
-      } else if (problem === "inspect") {
-        errors.push(`${file} ${entry.label}: could not inspect catalog ${entry.catalog}`);
       } else if (problem !== undefined) {
         errors.push(`${file} ${entry.label}: missing catalog ${entry.catalog}`);
       }

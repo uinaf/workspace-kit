@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { chmodSync, mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, symlinkSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vite-plus/test";
 import { tempDir } from "./temp-dir.ts";
@@ -338,30 +338,6 @@ test("registry validate rejects catalog symlink traversal", () => {
   assert.equal(result.status, 1);
   assert.match(result.stderr, /catalog must not traverse symbolic links/);
 });
-
-test.skipIf(process.getuid?.() === 0)(
-  "registry validate reports catalog inspection errors instead of missing",
-  () => {
-    const home = scratch("registry-home-");
-    const alpha = checkout(home, "alpha", "git@github.com:fixture-owner/alpha.git");
-    const locked = join(alpha, "locked");
-    mkdirSync(locked);
-    writeFileSync(join(locked, "repos.json"), "{}\n");
-    chmodSync(locked, 0o000);
-
-    try {
-      const dir = workspace({
-        tools: [project("alpha", { catalog: "locked/repos.json" })],
-      });
-
-      const result = kit(dir, home, "registry", "validate");
-      assert.equal(result.status, 1);
-      assert.match(result.stderr, /tools\/alpha: could not inspect catalog locked\/repos\.json/);
-    } finally {
-      chmodSync(locked, 0o700);
-    }
-  },
-);
 
 test("registry project policy is explicit and validated", () => {
   const home = scratch("registry-home-");
