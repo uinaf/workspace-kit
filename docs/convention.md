@@ -8,9 +8,10 @@ its checks, and unknown files are always tolerated.
 
 ## 1. Instructions
 
-One canonical `AGENTS.md` at the repo root, with `CLAUDE.md` as a relative
-symlink to it. Harness- and runtime-specific mechanics stay out of it. The
-check covers presence and the link; the owner reviews the prose.
+One canonical `AGENTS.md` at the repo root, with `CLAUDE.md` as a regular
+file containing `@AGENTS.md`. Harness- and runtime-specific mechanics stay out
+of it. The check covers presence and any configured `links`; the owner reviews
+the prose.
 
 ## 2. Wiki (optional)
 
@@ -46,10 +47,10 @@ source:
 `workspace-kit skills sync` produces this layout:
 
 ```text
-skills/howdy/                         authored source
+skills/local-skill/                   authored source
 skills/skills.json                    remote manifest
 skills/workspace-kit-lock.json        generated workspace-kit ownership
-.agents/skills/howdy                  link to ../../skills/howdy
+.agents/skills/local-skill            link to ../../skills/local-skill
 .agents/skills/workspace-helper/      copied remote skill
 .claude/skills                        link to ../.agents/skills
 ```
@@ -133,9 +134,9 @@ to true only after the pin and lockfile match.
 ```jsonc
 {
   "minVersion": "0.1.0", // kit refuses to run if older
-  "required": ["AGENTS.md", "CLAUDE.md"], // files that must exist
+  "required": ["AGENTS.md", "CLAUDE.md"], // files that must exist; CLAUDE.md contains @AGENTS.md
   "forbidden": [".env"], // files that must not exist
-  "links": [{ "path": "CLAUDE.md", "target": "AGENTS.md" }],
+  "links": [], // optional relative symlinks, e.g. { "path": "ALIAS.md", "target": "AGENTS.md" }
   "registry": {
     "file": "projects.json",
     "entry": {

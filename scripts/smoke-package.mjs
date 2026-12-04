@@ -106,6 +106,7 @@ try {
   );
 
   assert.equal(installedManifest.version, sourceVersion);
+  assert.equal(installedManifest.dependencies, undefined);
 
   for (const lifecycle of ["preinstall", "install", "postinstall", "prepare"]) {
     assert.equal(installedManifest.scripts?.[lifecycle], undefined);

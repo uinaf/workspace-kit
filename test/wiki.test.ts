@@ -145,3 +145,26 @@ test("wiki check reads real log headings, inline index entries, and real link ta
   writeFileSync(join(dir, "docs", "alpha.md"), "# Alpha\n\n[Source](../dangling.md)\n");
   assert.equal(kit(dir, "wiki", "check").stderr, "docs/alpha.md: broken link (../dangling.md)\n");
 });
+
+test("wiki check surfaces symlink-parent errors instead of reporting missing files", () => {
+  const outside = tempDir("wiki-outside-root-");
+  writeFileSync(join(outside, "index.md"), "# Outside\n");
+  const linkedRoot = tempDir("wiki-linked-root-");
+  writeFileSync(join(linkedRoot, "workspace.json"), JSON.stringify({ wiki: {} }));
+  symlinkSync(outside, join(linkedRoot, "docs"));
+
+  const rootResult = kit(linkedRoot, "wiki", "check");
+  assert.equal(rootResult.status, 1);
+  assert.match(rootResult.stderr, /docs: symbolic-link parent is not allowed/);
+
+  const linkedTarget = workspace();
+  symlinkSync(outside, join(linkedTarget, "linked"));
+  writeFileSync(
+    join(linkedTarget, "docs", "alpha.md"),
+    "# Alpha\n\n[Escaped](../linked/index.md)\n",
+  );
+
+  const linkResult = kit(linkedTarget, "wiki", "check");
+  assert.equal(linkResult.status, 1);
+  assert.match(linkResult.stderr, /linked: symbolic-link parent is not allowed/);
+});

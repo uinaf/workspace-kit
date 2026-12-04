@@ -12,10 +12,9 @@ the npm package and `init` points users at it.
   generic: no consumer workspace, person, brand, employer, hostname, or
   private path. Fixtures are synthetic (`fixture-owner/fixture-workspace`).
   Packages, scripts, CI, and validation depend on nothing consumer-specific.
-- **Zero runtime dependencies, no install lifecycle scripts, no telemetry.**
-  Validation and scaffolding run offline. Only explicit commands touch the
-  network: `skills sync` through a pinned `skills` CLI, `registry clone` and
-  `registry pull` through `gh` and `git`.
+- **No telemetry; offline by default.** Validation and scaffolding run offline.
+  Only explicit commands touch the network: `skills sync` through a pinned
+  `skills` CLI, `registry clone` and `registry pull` through `gh` and `git`.
 - macOS and Linux only. Reject Windows-shaped absolute paths as untrusted
   input.
 - **Parity is law.** The checks reproduce `parity/goldens/` byte-for-byte,
