@@ -16,7 +16,7 @@ lifecycle.
 ## Verify
 
 ```
-pnpm exec vp run verify    # full gate; the pre-push hook runs it too
+pnpm exec vp run verify    # full gate
 pnpm exec vp check --fix   # format and lint
 ```
 
