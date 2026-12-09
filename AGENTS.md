@@ -27,8 +27,9 @@ the npm package and `init` points users at it.
 Setup is in [CONTRIBUTING.md](CONTRIBUTING.md#setup).
 
 ```
-pnpm exec vp run verify    # full gate
-pnpm exec vp check --fix   # format and lint
+pnpm exec vp run verify                 # full gate
+pnpm exec vp test run --since-last-run  # fast unit loop (misses fs/git fixture edits)
+pnpm exec vp check --fix                # format and lint
 ```
 
 Docs-only changes need no runtime proof.
