@@ -18,6 +18,7 @@ export type ProjectRegistryConfig = {
 };
 
 export type RegistryConfig = {
+  allowReferences?: boolean;
   file: string;
   entry: { required: Array<string>; optional: Array<string> };
   project?: ProjectRegistryConfig;
@@ -135,6 +136,7 @@ const KNOWN_CONFIG_KEYS: KnownConfigKeys = {
   forbidden: true,
   links: [{ path: true, target: true }],
   registry: {
+    allowReferences: true,
     file: true,
     entry: { required: true, optional: true },
     project: {
@@ -257,6 +259,12 @@ export function parseWorkspaceConfig(value: unknown): WorkspaceConfig {
         optional: "optional" in entry ? stringList(entry.optional, "registry.entry.optional") : [],
       },
     };
+
+    if ("allowReferences" in value.registry) {
+      if (typeof value.registry.allowReferences !== "boolean")
+        fail("registry.allowReferences must be a boolean");
+      registry.allowReferences = value.registry.allowReferences;
+    }
 
     if ("project" in value.registry) {
       if (!isRecord(value.registry.project)) fail("registry.project must be an object");

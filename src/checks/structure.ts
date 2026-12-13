@@ -3,9 +3,9 @@ import type { LinkRule, RegistryConfig, WorkspaceConfig } from "../config.ts";
 import {
   assertWorkspaceLinkTarget,
   readWorkspaceLink,
-  readWorkspaceText,
   workspaceLstat,
 } from "../lib/workspaceFs.ts";
+import { readRegistry } from "../readRegistry.ts";
 
 export function requiredFileErrors(required: Array<string>): Array<string> {
   const bad: Array<string> = [];
@@ -71,14 +71,15 @@ export function linkErrors(links: Array<LinkRule>): Array<string> {
   return bad;
 }
 
-export function registryErrors(registry: RegistryConfig, repoRoot = "."): Array<string> {
+export function registryDefinition(registry: RegistryConfig, repoRoot = ".") {
   const bad: Array<string> = [];
   const file = registry.file;
 
-  if (!workspaceLstat(repoRoot, file)) return bad;
+  if (!workspaceLstat(repoRoot, file)) return { errors: bad, parsed: undefined };
+  let parsed: unknown;
 
   try {
-    const parsed: unknown = JSON.parse(readWorkspaceText(repoRoot, file));
+    parsed = readRegistry(repoRoot, registry);
 
     if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
       bad.push(`${file} should be an object of category arrays`);
@@ -115,14 +116,14 @@ export function registryErrors(registry: RegistryConfig, repoRoot = "."): Array<
     bad.push(`${file} parse failed: ${error instanceof Error ? error.message : String(error)}`);
   }
 
-  return bad;
+  return { errors: bad, parsed };
 }
 
 export function structureErrors(config: WorkspaceConfig): Array<string> {
   return [
     ...requiredFileErrors(config.required ?? []),
     ...linkErrors(config.links ?? []),
-    ...(config.registry ? registryErrors(config.registry) : []),
+    ...(config.registry ? registryDefinition(config.registry).errors : []),
     ...forbiddenFileErrors(config.forbidden ?? []),
   ];
 }

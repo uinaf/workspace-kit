@@ -7,8 +7,8 @@ import { portablePathIdentity } from "../config.ts";
 import type { ProjectRegistryConfig, RegistryConfig } from "../config.ts";
 import { isGitRepositoryPath, parseGitRemote } from "../lib/gitRemote.ts";
 import { gitEnvironmentForRepository } from "../lib/gitProcess.ts";
-import { readWorkspaceText, workspaceLstat } from "../lib/workspaceFs.ts";
-import { registryErrors } from "./structure.ts";
+import { workspaceLstat } from "../lib/workspaceFs.ts";
+import { registryDefinition } from "./structure.ts";
 
 const PROJECT_FIELDS = ["name", "repo", "path", "mode"] as const;
 
@@ -354,46 +354,40 @@ function checkoutErrors(
   return errors;
 }
 
-export function projectRegistryEntries(
-  repoRoot: string,
-  registry: RegistryConfig,
-): Array<ProjectEntry> {
-  if (!registry.project) {
-    throw new Error("registry project operations require a registry.project policy");
-  }
+const invalidRegistry = (errors: Array<string>) => ({ errors, entries: [], parsed: undefined });
 
-  const parsed: unknown = JSON.parse(readWorkspaceText(repoRoot, registry.file));
-
-  return parseEntries(parsed, registry.project);
-}
-
-export function projectRegistryErrors(
+export function validateRegistry(
   repoRoot: string,
   registry: RegistryConfig,
   options: ProjectRegistryOptions = {},
-): Array<string> {
-  if (!workspaceLstat(repoRoot, registry.file)) return [`missing ${registry.file}`];
+) {
+  if (!workspaceLstat(repoRoot, registry.file))
+    return invalidRegistry([`missing ${registry.file}`]);
 
-  const definitionErrors = registryErrors(registry, repoRoot);
+  const { errors: definitionErrors, parsed } = registryDefinition(registry, repoRoot);
 
-  if (definitionErrors.length > 0) return definitionErrors;
+  if (definitionErrors.length > 0) return invalidRegistry(definitionErrors);
 
   const missingFields = PROJECT_FIELDS.filter((field) => !registry.entry.required.includes(field));
 
   if (missingFields.length > 0) {
-    return [
+    return invalidRegistry([
       `registry project validation requires registry.entry.required to include ${missingFields.join(", ")}`,
-    ];
+    ]);
   }
 
   if (!registry.project) {
-    return ["registry validate requires a registry.project policy"];
+    return invalidRegistry(["registry validate requires a registry.project policy"]);
   }
 
-  const entries = projectRegistryEntries(repoRoot, registry);
+  const entries = parseEntries(parsed, registry.project);
   const staticErrors = staticEntryErrors(registry.file, entries, registry.project);
 
-  if (staticErrors.length > 0) return staticErrors;
+  if (staticErrors.length > 0) return invalidRegistry(staticErrors);
 
-  return checkoutErrors(registry.file, entries, registry.project, options);
+  return {
+    errors: checkoutErrors(registry.file, entries, registry.project, options),
+    entries,
+    parsed,
+  };
 }

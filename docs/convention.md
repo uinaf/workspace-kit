@@ -94,6 +94,14 @@ to true only after the pin and lockfile match.
   - `registry.project` enables `registry validate`: allowed modes, checkout
     prefix, origin hosts (default `["github.com"]`), repository owners,
     required entries, and an entry limit.
+  - Set `registry.allowReferences` to `true` only for trusted workspaces.
+    Add `"extends": [{"workspace": "../shared", "categories": ["tools"]}]`
+    to the registry. Each path is relative to the workspace declaring it.
+    References use the same registry filename and can extend other local
+    workspaces. Omit `categories` to include all. Missing files and cycles fail.
+    A local entry replaces the entire matching `category/name` entry.
+    Otherwise the first reference wins, including its mode. The local
+    policy checks the combined registry. Pointers identify the source file.
   - A present checkout must match its path and an allowed host over HTTPS,
     SCP-style SSH, or `ssh://`. Credentials in URLs, unsafe paths, portable
     path aliases, duplicate roots, and unsafe catalogs fail. Missing checkouts

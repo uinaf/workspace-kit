@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import { portablePathIdentity } from "./config.ts";
 import type { RegistryConfig } from "./config.ts";
+import { readRegistry, source } from "./readRegistry.ts";
 import {
   readWorkspaceDirectory,
   readWorkspaceText,
@@ -31,6 +32,9 @@ function entryLine(entry: Record<string, unknown>): string {
   const details = [`\`${String(entry.path)}\``, `\`${String(entry.repo)}\``, String(entry.mode)];
 
   if (typeof entry.branch === "string") details.push(`branch \`${entry.branch}\``);
+
+  if (source in entry && typeof entry[source] === "string")
+    details.push(`from \`${entry[source]}\``);
 
   return `- **${name}**${owns} (${details.join(", ")})`;
 }
@@ -70,10 +74,11 @@ export function registryPointers(
   repoRoot: string,
   registry: RegistryConfig,
   options: { check: boolean },
+  parsed: unknown = readRegistry(repoRoot, registry),
 ): PointersResult {
   if (!registry.pointers) throw new Error("registry pointers requires a registry.pointers section");
   const dir = registry.pointers.dir;
-  const files = plannedFiles(registry.file, JSON.parse(readWorkspaceText(repoRoot, registry.file)));
+  const files = plannedFiles(registry.file, parsed);
 
   const deletes: Array<string> = [];
 
