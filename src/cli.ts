@@ -21,8 +21,7 @@ import {
 import { docsLinkErrors } from "./checks/docsLinks.ts";
 import { packageManagerErrors } from "./checks/packageManager.ts";
 import { limitWarnings } from "./checks/limits.ts";
-import { projectRegistryErrors } from "./checks/registry.ts";
-import { projectRegistryEntries } from "./checks/registry.ts";
+import { validateRegistry } from "./checks/registry.ts";
 import { initWorkspace } from "./init.ts";
 import { registryPointers } from "./registryPointers.ts";
 import { installHooks } from "./hooks.ts";
@@ -338,7 +337,7 @@ function verify(state: LoadedConfig, json: boolean): never {
   ];
 
   if (state.config.registry?.project) {
-    const registryErrors = projectRegistryErrors(".", state.config.registry);
+    const registryErrors = validateRegistry(".", state.config.registry).errors;
     checks.registry = registryErrors.length === 0 ? "ok" : "fail";
 
     if (registryErrors.length === 0) {
@@ -638,7 +637,7 @@ function main(): void {
     const [mode, ...args] = rest;
     const config = loadConfigOrFail();
     const registry = requireSection(config.registry, "registry");
-    const errors = projectRegistryErrors(".", registry);
+    const { errors, entries, parsed } = validateRegistry(".", registry);
 
     if (errors.length > 0) {
       console.error(errors.join("\n"));
@@ -657,7 +656,7 @@ function main(): void {
       let result;
 
       try {
-        result = registryPointers(".", registry, { check });
+        result = registryPointers(".", registry, { check }, parsed);
       } catch (error) {
         failWith(error instanceof Error ? error.message : String(error));
       }
@@ -674,8 +673,6 @@ function main(): void {
       console.log("registry-pointers ok");
       process.exit(0);
     }
-
-    const entries = projectRegistryEntries(".", registry);
 
     if (mode === "clone" && args.length === 0) process.exit(cloneProjects(entries));
 
