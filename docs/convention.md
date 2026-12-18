@@ -234,8 +234,8 @@ Profiles:
   `CLAUDE.md` (`@AGENTS.md`), `package.json`, `docs/README.md`, `workspace.json`,
   an empty `projects.json` with no owner allowlist, its lifecycle scripts, and
   generated pointers in `docs/projects/`.
-- `personal`: everything in `work`, plus `README.md`, `.env.example`, a
-  handoff policy, a hook installer, and a `verify` pre-commit hook.
+- `personal`: everything in `work`, plus `README.md`, a handoff policy, a hook
+  installer, and a `verify` pre-commit hook.
 - `runtime`: everything in `personal`, plus `HEARTBEAT.md` and `IDENTITY.md`
   placeholders for always-on runtime identities.
 

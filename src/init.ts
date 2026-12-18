@@ -271,7 +271,6 @@ export function initWorkspace(
 
   if (profile === "personal" || profile === "runtime") {
     put("README.md", "# Workspace\n\nTODO: one paragraph on what this repository is.\n");
-    put(".env.example", "# Names only — never values.\n");
     put(
       ".githooks/pre-commit",
       `#!/bin/sh
@@ -285,7 +284,7 @@ pnpm verify
 `,
       0o755,
     );
-    required.push("README.md", ".env.example");
+    required.push("README.md");
     config.handoff = {
       paths: [
         "AGENTS.md",

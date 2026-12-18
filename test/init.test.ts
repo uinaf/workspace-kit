@@ -28,6 +28,7 @@ for (const profile of ["personal", "runtime", "work"] as const) {
       assert.equal(existsSync(join(dir, "docs", "index.md")), wiki);
       assert.equal(existsSync(join(dir, "docs", "README.md")), !wiki);
       assert.equal(existsSync(join(dir, "memory")), false);
+      assert.equal(existsSync(join(dir, ".env.example")), false);
       assert.match(
         readFileSync(join(dir, "docs", "projects", "README.md"), "utf8"),
         /No registered projects/,
