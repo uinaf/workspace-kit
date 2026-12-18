@@ -8,10 +8,11 @@ its checks, and unknown files are always tolerated.
 
 ## 1. Instructions
 
-One canonical `AGENTS.md` at the repo root, plus a `CLAUDE.md` that points
-to it; `init` creates `CLAUDE.md` as a symlink to `AGENTS.md`. Harness- and
-runtime-specific mechanics stay out of it. The check covers presence and any configured `links`; the owner reviews
-the prose.
+One canonical `AGENTS.md` at the repo root, with `CLAUDE.md` as a regular
+file containing `@AGENTS.md`. `init` writes that file and replaces a
+`CLAUDE.md` symlink to `AGENTS.md` with it. Harness- and runtime-specific
+mechanics stay out of it. The check covers presence and any configured
+`links`; the owner reviews the prose.
 
 ## 2. Wiki (optional)
 
@@ -142,7 +143,7 @@ to true only after the pin and lockfile match.
 ```jsonc
 {
   "minVersion": "0.1.0", // kit refuses to run if older
-  "required": ["AGENTS.md", "CLAUDE.md"], // files that must exist
+  "required": ["AGENTS.md", "CLAUDE.md"], // files that must exist; CLAUDE.md contains @AGENTS.md
   "forbidden": [".env"], // files that must not exist
   "links": [], // optional relative symlinks, e.g. { "path": "ALIAS.md", "target": "AGENTS.md" }
   "registry": {
@@ -230,7 +231,7 @@ Secret detection runs in the workspace's own CI. Add that workflow's path to
 Profiles:
 
 - `work`: a launch-directory home repo with no personal files: `AGENTS.md`,
-  the `CLAUDE.md` symlink, `package.json`, `docs/README.md`, `workspace.json`,
+  `CLAUDE.md` (`@AGENTS.md`), `package.json`, `docs/README.md`, `workspace.json`,
   an empty `projects.json` with no owner allowlist, its lifecycle scripts, and
   generated pointers in `docs/projects/`.
 - `personal`: everything in `work`, plus `README.md`, `.env.example`, a

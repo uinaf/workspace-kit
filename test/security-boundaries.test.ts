@@ -37,9 +37,10 @@ test("links fix validates every rule before mutating", () => {
   const dir = join(parent, "workspace");
   mkdirSync(dir);
   initWorkspace(dir, "work");
+  symlinkSync("AGENTS.md", join(dir, "ALIAS.md"));
   const config = JSON.parse(readFileSync(join(dir, "workspace.json"), "utf8"));
   config.links = [
-    { path: "CLAUDE.md", target: "docs/README.md" },
+    { path: "ALIAS.md", target: "docs/README.md" },
     { path: "../escaped-link", target: "AGENTS.md" },
   ];
   writeFileSync(join(dir, "workspace.json"), JSON.stringify(config, null, 2));
@@ -47,7 +48,7 @@ test("links fix validates every rule before mutating", () => {
   const result = kit(dir, "links", "fix");
   assert.equal(result.status, 1);
   assert.match(result.stderr, /links\[1\]\.path must stay inside the workspace/);
-  assert.equal(readlinkSync(join(dir, "CLAUDE.md")), "AGENTS.md");
+  assert.equal(readlinkSync(join(dir, "ALIAS.md")), "AGENTS.md");
   assert.equal(existsSync(join(parent, "escaped-link")), false);
 });
 
@@ -110,15 +111,16 @@ test("links fix rejects directory links back to an ancestor", () => {
 
 test("doctor treats a dangling required symlink as missing", () => {
   const dir = scaffold();
+  symlinkSync("AGENTS.md", join(dir, "ALIAS.md"));
   const config = JSON.parse(readFileSync(join(dir, "workspace.json"), "utf8"));
-  config.required = ["CLAUDE.md"];
+  config.required = ["ALIAS.md"];
   rmSync(join(dir, "AGENTS.md"));
   writeFileSync(join(dir, "workspace.json"), JSON.stringify(config, null, 2));
 
   const result = kit(dir, "doctor", "--json");
   assert.equal(result.status, 1);
   const payload = JSON.parse(result.stdout);
-  assert.ok(payload.errors.includes("missing CLAUDE.md"));
+  assert.ok(payload.errors.includes("missing ALIAS.md"));
 });
 
 test("workspace writes replace hard links without mutating the outside inode", () => {

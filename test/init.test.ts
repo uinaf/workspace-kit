@@ -8,6 +8,8 @@ import {
   mkdirSync,
   readFileSync,
   readlinkSync,
+  rmSync,
+  symlinkSync,
   writeFileSync,
 } from "node:fs";
 import { join } from "node:path";
@@ -32,8 +34,8 @@ for (const profile of ["personal", "runtime", "work"] as const) {
       );
       assert.ok(result.created.includes("docs/projects/README.md"));
       assert.ok(result.created.includes("AGENTS.md"));
-      assert.ok(lstatSync(join(dir, "CLAUDE.md")).isSymbolicLink());
-      assert.equal(readlinkSync(join(dir, "CLAUDE.md")), "AGENTS.md");
+      assert.ok(lstatSync(join(dir, "CLAUDE.md")).isFile());
+      assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), "@AGENTS.md\n");
 
       const agents = readFileSync(join(dir, "AGENTS.md"), "utf8");
       assert.match(agents, /TODO/);
@@ -127,6 +129,39 @@ for (const profile of ["personal", "runtime", "work"] as const) {
     assert.equal(readFileSync(join(dir, "AGENTS.md"), "utf8"), before);
   });
 }
+
+test("init replaces a CLAUDE.md symlink with an @AGENTS.md import and drops its link rule", () => {
+  const dir = tempDir("init-claude-symlink-");
+  initWorkspace(dir, "work");
+  rmSync(join(dir, "CLAUDE.md"));
+  symlinkSync("AGENTS.md", join(dir, "CLAUDE.md"));
+  const configPath = join(dir, "workspace.json");
+  const config = JSON.parse(readFileSync(configPath, "utf8")) as Record<string, unknown>;
+  config.links = [{ path: "CLAUDE.md", target: "AGENTS.md" }];
+  writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+
+  const result = initWorkspace(dir, "work");
+
+  assert.deepEqual(result.created, ["CLAUDE.md"]);
+  assert.ok(lstatSync(join(dir, "CLAUDE.md")).isFile());
+  assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), "@AGENTS.md\n");
+  assert.deepEqual(JSON.parse(readFileSync(configPath, "utf8")).links, []);
+
+  execSync("git init -q", { cwd: dir });
+  const verify = spawnSync(process.execPath, [cli, "verify"], { cwd: dir, encoding: "utf8" });
+  assert.equal(verify.status, 0, verify.stderr);
+});
+
+test("init keeps a CLAUDE.md symlink that points elsewhere", () => {
+  const dir = tempDir("init-claude-other-");
+  writeFileSync(join(dir, "OTHER.md"), "# Other\n");
+  symlinkSync("OTHER.md", join(dir, "CLAUDE.md"));
+
+  const result = initWorkspace(dir, "work");
+
+  assert.ok(result.skipped.includes("CLAUDE.md"));
+  assert.equal(readlinkSync(join(dir, "CLAUDE.md")), "OTHER.md");
+});
 
 test("init reports an unusable destination with filesystem context", () => {
   const root = scratchDirectory("init-blocked-");

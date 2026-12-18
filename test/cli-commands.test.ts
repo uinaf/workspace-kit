@@ -217,30 +217,35 @@ test("verify reports registry shape errors once", () => {
 
 test("links check and fix, including refusal and subdirectory creation", () => {
   const dir = scaffold("work");
+  const configPath = join(dir, "workspace.json");
+  const config = JSON.parse(readFileSync(configPath, "utf8"));
+  config.links.push({ path: "ALIAS.md", target: "AGENTS.md" });
+  writeFileSync(configPath, JSON.stringify(config, null, 2));
+  assert.equal(kit(dir, "links", "check").status, 1);
+  assert.equal(kit(dir, "links", "fix").status, 0);
   assert.equal(kit(dir, "links", "check").status, 0);
 
-  rmSync(join(dir, "CLAUDE.md"));
-  symlinkSync("README.md", join(dir, "CLAUDE.md"));
+  rmSync(join(dir, "ALIAS.md"));
+  symlinkSync("README.md", join(dir, "ALIAS.md"));
   assert.equal(kit(dir, "links", "check").status, 1);
   const fixed = kit(dir, "links", "fix");
   assert.equal(fixed.status, 0, fixed.stderr);
   assert.equal(kit(dir, "links", "check").status, 0);
 
-  rmSync(join(dir, "CLAUDE.md"));
-  writeFileSync(join(dir, "CLAUDE.md"), "# Real file\n");
+  rmSync(join(dir, "ALIAS.md"));
+  writeFileSync(join(dir, "ALIAS.md"), "# Real file\n");
   const refused = kit(dir, "links", "fix");
   assert.equal(refused.status, 1);
   assert.match(refused.stderr, /refusing to replace/);
-  assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), "# Real file\n");
+  assert.equal(readFileSync(join(dir, "ALIAS.md"), "utf8"), "# Real file\n");
 
-  rmSync(join(dir, "CLAUDE.md"));
-  symlinkSync("AGENTS.md", join(dir, "CLAUDE.md"));
-  const config = JSON.parse(readFileSync(join(dir, "workspace.json"), "utf8"));
-  config.links.push({ path: "sub/CLAUDE.md", target: "../AGENTS.md" });
-  writeFileSync(join(dir, "workspace.json"), JSON.stringify(config, null, 2));
+  rmSync(join(dir, "ALIAS.md"));
+  symlinkSync("AGENTS.md", join(dir, "ALIAS.md"));
+  config.links.push({ path: "sub/ALIAS.md", target: "../AGENTS.md" });
+  writeFileSync(configPath, JSON.stringify(config, null, 2));
   const subdir = kit(dir, "links", "fix");
   assert.equal(subdir.status, 0, subdir.stderr);
-  assert.ok(lstatSync(join(dir, "sub", "CLAUDE.md")).isSymbolicLink());
+  assert.ok(lstatSync(join(dir, "sub", "ALIAS.md")).isSymbolicLink());
 });
 
 test("init refuses to write through pre-existing dangling symlinks", () => {
