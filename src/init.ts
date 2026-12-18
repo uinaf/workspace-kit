@@ -5,7 +5,9 @@ import { kitVersion } from "./version.ts";
 import { registryPointers } from "./registryPointers.ts";
 import {
   createWorkspaceLink,
+  readWorkspaceLink,
   readWorkspaceText,
+  unlinkWorkspaceLink,
   workspaceLstat,
   writeWorkspaceText,
 } from "./lib/workspaceFs.ts";
@@ -13,6 +15,11 @@ import {
 export type Profile = "personal" | "runtime" | "work";
 
 export type InitResult = { created: Array<string>; skipped: Array<string> };
+
+const CLAUDE_POINTER = "@AGENTS.md\n";
+
+const isAgentsLink = (target: string): boolean =>
+  target === "AGENTS.md" || target === "./AGENTS.md";
 
 const AGENTS_TEMPLATE = `# AGENTS.md
 
@@ -207,7 +214,17 @@ export function initWorkspace(
   };
 
   put("AGENTS.md", AGENTS_TEMPLATE.replace("__KNOWLEDGE__", wiki ? WIKI_SECTION : MEMORY_SECTION));
-  link("CLAUDE.md", "AGENTS.md");
+  const claude = workspaceLstat(root, "CLAUDE.md");
+
+  if (claude?.isSymbolicLink() && isAgentsLink(readWorkspaceLink(root, "CLAUDE.md"))) {
+    unlinkWorkspaceLink(root, "CLAUDE.md");
+    writeWorkspaceText(root, "CLAUDE.md", CLAUDE_POINTER, { exclusive: true });
+    created.push("CLAUDE.md");
+    dropClaudeLinkRule(root);
+  } else {
+    put("CLAUDE.md", CLAUDE_POINTER);
+  }
+
   put("package.json", packageSkeleton(profile));
   const docsIndex = wiki ? "docs/index.md" : "docs/README.md";
 
@@ -219,7 +236,7 @@ export function initWorkspace(
   }
 
   const required = ["AGENTS.md", "CLAUDE.md", "package.json", docsIndex, "workspace.json"];
-  const links = [{ path: "CLAUDE.md", target: "AGENTS.md" }];
+  const links: Array<{ path: string; target: string }> = [];
 
   const config: Record<string, unknown> = {
     minVersion: kitVersion(),
@@ -324,4 +341,35 @@ pnpm verify
   }
 
   return { created, skipped };
+}
+
+function dropClaudeLinkRule(root: string): void {
+  if (!workspaceLstat(root, "workspace.json")) return;
+
+  const raw: unknown = JSON.parse(readWorkspaceText(root, "workspace.json"));
+
+  if (typeof raw !== "object" || raw === null || !("links" in raw) || !Array.isArray(raw.links)) {
+    return;
+  }
+
+  const kept = raw.links.filter(
+    (rule: unknown) =>
+      !(
+        typeof rule === "object" &&
+        rule !== null &&
+        "path" in rule &&
+        rule.path === "CLAUDE.md" &&
+        "target" in rule &&
+        typeof rule.target === "string" &&
+        isAgentsLink(rule.target)
+      ),
+  );
+
+  if (kept.length === raw.links.length) return;
+
+  writeWorkspaceText(
+    root,
+    "workspace.json",
+    `${JSON.stringify({ ...raw, links: kept }, null, 2)}\n`,
+  );
 }
