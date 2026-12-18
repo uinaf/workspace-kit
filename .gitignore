@@ -3,6 +3,5 @@ dist/
 tmp/
 .env
 .env.*
-!.env.example
 .vitest/
 .claude/worktrees/
