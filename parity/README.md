@@ -3,8 +3,8 @@
 The TypeScript checks in `src/` reproduce these goldens byte-for-byte
 ([`test/golden-parity.test.ts`](../test/golden-parity.test.ts)).
 
-- `legacy/`: frozen bun validators from the workspaces that originated the
-  convention. Fixes land in `src/`, never here.
+- `legacy/`: frozen bun validators that `capture.ts` runs to produce the
+  goldens. Fixes land in `src/`, never here.
 - `fixtures/green-personal/`: one synthetic workspace that covers every green
   path. [`scenarios.ts`](scenarios.ts) defines each error scenario as a
   mutation of it, and owns the output normalization every comparison applies.

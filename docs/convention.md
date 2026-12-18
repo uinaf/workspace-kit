@@ -8,9 +8,9 @@ its checks, and unknown files are always tolerated.
 
 ## 1. Instructions
 
-One canonical `AGENTS.md` at the repo root, with `CLAUDE.md` as a regular
-file containing `@AGENTS.md`. Harness- and runtime-specific mechanics stay out
-of it. The check covers presence and any configured `links`; the owner reviews
+One canonical `AGENTS.md` at the repo root, plus a `CLAUDE.md` that points
+to it; `init` creates `CLAUDE.md` as a symlink to `AGENTS.md`. Harness- and
+runtime-specific mechanics stay out of it. The check covers presence and any configured `links`; the owner reviews
 the prose.
 
 ## 2. Wiki (optional)
@@ -142,7 +142,7 @@ to true only after the pin and lockfile match.
 ```jsonc
 {
   "minVersion": "0.1.0", // kit refuses to run if older
-  "required": ["AGENTS.md", "CLAUDE.md"], // files that must exist; CLAUDE.md contains @AGENTS.md
+  "required": ["AGENTS.md", "CLAUDE.md"], // files that must exist
   "forbidden": [".env"], // files that must not exist
   "links": [], // optional relative symlinks, e.g. { "path": "ALIAS.md", "target": "AGENTS.md" }
   "registry": {
@@ -190,10 +190,9 @@ to true only after the pin and lockfile match.
 
 ## Output contract
 
-- Errors print one per line to stderr and exit 1 (one parity-locked
-  exception: a green handoff prints the eligible paths as a list); success
-  prints a terse
-  `<check> ok`; usage errors exit 2.
+- Errors print one per line to stderr and exit 1. Success prints a terse
+  `<check> ok`, except a green handoff, which prints the eligible paths as a
+  list (parity-locked). Usage errors exit 2.
 - `doctor --json` and `verify --json` each emit exactly one newline-terminated
   `{"status","failed","warnings","checks","errors"}` object on stdout and keep
   stderr empty, including configuration and operational failures. The object
@@ -214,8 +213,8 @@ to true only after the pin and lockfile match.
 
 ## Repository security composition
 
-Secret detection runs in the workspace's own CI, not in `workspace-kit`.
-Add that workflow's path to `required` so `doctor` keeps it present.
+Secret detection runs in the workspace's own CI. Add that workflow's path to
+`required` so `doctor` keeps it present.
 
 ## Profiles (`init`)
 
@@ -228,14 +227,16 @@ Add that workflow's path to `required` so `doctor` keeps it present.
 - A re-run keeps the existing wiki choice. `--wiki` against a config without
   `wiki`, or an unreadable config, fails before scaffolding.
 
-- `work`: a launch-directory home repo with no personal files. AGENTS.md +
-  CLAUDE.md symlink + package.json + docs/README.md + workspace.json, an empty
-  `projects.json` with no owner allowlist, its lifecycle scripts, and
+Profiles:
+
+- `work`: a launch-directory home repo with no personal files: `AGENTS.md`,
+  the `CLAUDE.md` symlink, `package.json`, `docs/README.md`, `workspace.json`,
+  an empty `projects.json` with no owner allowlist, its lifecycle scripts, and
   generated pointers in `docs/projects/`.
-- `personal`: work + README, `.env.example`, handoff policy, hook installer,
-  and a `verify` pre-commit hook.
-- `runtime`: personal + HEARTBEAT.md and IDENTITY.md placeholders for
-  always-on runtime identities.
+- `personal`: everything in `work`, plus `README.md`, `.env.example`, a
+  handoff policy, a hook installer, and a `verify` pre-commit hook.
+- `runtime`: everything in `personal`, plus `HEARTBEAT.md` and `IDENTITY.md`
+  placeholders for always-on runtime identities.
 
 No profile declares a wiki by default. `--wiki` replaces `docs/README.md`
 with `docs/index.md` and `docs/log.md`, sets `"wiki": { "root": "docs" }`, and
