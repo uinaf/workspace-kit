@@ -15,6 +15,8 @@ export const SKILLS_CLI_VERSION = "1.5.20";
 
 type RemoteSkill = { name: string; source: string };
 
+type Retirement = RemoteSkill & { action: "remove" | "forget" };
+
 type WorkspaceSkills = { local: Array<string>; remote: Array<RemoteSkill> };
 
 type RunResult = { status: number | null; error?: Error };
@@ -354,28 +356,32 @@ function retiredRemoteSkills(
   remote: ReadonlyArray<RemoteSkill>,
   managed: ReadonlyMap<string, string>,
   dependencyLock: SkillLock | undefined,
-): Array<RemoteSkill> | string {
+): Array<Retirement> | string {
   const declared = new Set(remote.map(({ name }) => name));
-  const retired: Array<RemoteSkill> = [];
+  const retired: Array<Retirement> = [];
 
   for (const [name, source] of [...managed.entries()].sort(([left], [right]) =>
     left.localeCompare(right),
   )) {
     if (declared.has(name)) continue;
     const dependencyEntry = dependencyLock?.skills[name];
+    const runtimePath = `.agents/skills/${name}`;
+    const stat = workspaceLstat(repoRoot, runtimePath, "retired runtime skill");
+
+    if (!stat && dependencyEntry === undefined) {
+      retired.push({ name, source, action: "forget" });
+      continue;
+    }
 
     if (!isRecord(dependencyEntry) || dependencyEntry.source !== source) {
       return `${name} retirement provenance does not match skills-lock.json`;
     }
 
-    const runtimePath = `.agents/skills/${name}`;
-    const stat = workspaceLstat(repoRoot, runtimePath, "retired runtime skill");
-
     if (stat && (stat.isSymbolicLink() || !stat.isDirectory())) {
       return `${runtimePath} is not a managed copied directory`;
     }
 
-    retired.push({ name, source });
+    retired.push({ name, source, action: "remove" });
   }
 
   return retired;
@@ -469,7 +475,7 @@ export function syncWorkspaceSkills(
   env: NodeJS.ProcessEnv = process.env,
 ): Array<string> {
   let skills: WorkspaceSkills;
-  let retired: Array<RemoteSkill>;
+  let retired: Array<Retirement>;
   let managed: ManagedSkillLock;
 
   try {
@@ -553,32 +559,35 @@ export function syncWorkspaceSkills(
   };
 
   for (const skill of retired) {
-    const result = run(
-      command,
-      [
-        "--yes",
-        `skills@${SKILLS_CLI_VERSION}`,
-        "remove",
-        skill.name,
-        "--agent",
-        "universal",
-        "--yes",
-      ],
-      options,
-    );
-
-    if (result.status !== 0) {
-      const detail = result.error?.message ? `: ${result.error.message}` : "";
-      failures.push(
-        `${skill.name} (${skill.source}) removal failed with exit ${result.status ?? 127}${detail}`,
-        ...workspaceSkillErrors(repoRoot, config),
+    if (skill.action === "remove") {
+      const result = run(
+        command,
+        [
+          "--yes",
+          `skills@${SKILLS_CLI_VERSION}`,
+          "remove",
+          skill.name,
+          "--agent",
+          "universal",
+          "--yes",
+        ],
+        options,
       );
 
-      return failures;
+      if (result.status !== 0) {
+        const detail = result.error?.message ? `: ${result.error.message}` : "";
+        failures.push(
+          `${skill.name} (${skill.source}) removal failed with exit ${result.status ?? 127}${detail}`,
+          ...workspaceSkillErrors(repoRoot, config),
+        );
+
+        return failures;
+      }
     }
 
     try {
-      removeWorkspaceDirectory(repoRoot, `.agents/skills/${skill.name}`);
+      if (skill.action === "remove")
+        removeWorkspaceDirectory(repoRoot, `.agents/skills/${skill.name}`);
       managed.delete(skill.name);
       writeManagedSkillLock(repoRoot, managed);
     } catch (error) {

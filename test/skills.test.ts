@@ -5,6 +5,7 @@ import {
   lstatSync,
   readFileSync,
   readlinkSync,
+  renameSync,
   symlinkSync,
   writeFileSync,
 } from "node:fs";
@@ -405,6 +406,74 @@ test("workspace skill sync clears a retired lock entry when its copy is already 
   };
 
   assert.deepEqual(syncWorkspaceSkills(root, config, runner), []);
+});
+
+const unexpected: SkillsRunner = () => assert.fail("retry must not invoke the installer");
+
+test("interrupted install requires the owner to set aside the unverified copy", () => {
+  const root = scratch();
+  const remote = { name: "demo", source: "fixture/demo" };
+  writeManifest(root, [remote]);
+
+  const install = () => {
+    writeSkill(root, ".agents/skills", remote.name);
+    writeLock(root, [remote]);
+
+    return { status: 0 };
+  };
+
+  const interrupted = syncWorkspaceSkills(root, config, () => {
+    install();
+
+    return { status: null };
+  });
+
+  assert.match(interrupted[0] ?? "", /failed with exit/);
+  const runtime = join(root, ".agents/skills/demo");
+  writeFileSync(join(runtime, "manual.txt"), "keep");
+  assert.match(
+    syncWorkspaceSkills(root, config, unexpected)[0] ?? "",
+    /without matching.*ownership/,
+  );
+  renameSync(runtime, join(root, "preserved"));
+  assert.deepEqual(syncWorkspaceSkills(root, config, install), []);
+  assert.equal(readFileSync(join(root, "preserved/manual.txt"), "utf8"), "keep");
+});
+
+test("retry after interrupted removal clears only the stale ownership record", () => {
+  const root = scratch();
+  const remote = { name: "demo", source: "fixture/demo" };
+  writeManifest(root, [remote]);
+  assert.deepEqual(
+    syncWorkspaceSkills(root, config, () => {
+      writeSkill(root, ".agents/skills", remote.name);
+      writeLock(root, [remote]);
+
+      return { status: 0 };
+    }),
+    [],
+  );
+
+  writeManifest(root, []);
+  const runtime = join(root, ".agents/skills/demo");
+
+  const interrupted = syncWorkspaceSkills(root, config, () => {
+    renameSync(runtime, join(root, "removed"));
+    writeLock(root, []);
+
+    return { status: null };
+  });
+
+  assert.match(interrupted[0] ?? "", /removal failed/);
+  writeSkill(root, ".agents/skills", remote.name);
+  const note = join(runtime, "manual.txt");
+  writeFileSync(note, "keep");
+  assert.match(syncWorkspaceSkills(root, config, unexpected)[0] ?? "", /provenance/);
+  assert.equal(readFileSync(note, "utf8"), "keep");
+  renameSync(runtime, join(root, "preserved"));
+  assert.deepEqual(syncWorkspaceSkills(root, config, unexpected), []);
+  assert.deepEqual(workspaceSkillErrors(root, config), []);
+  assert.equal(readFileSync(join(root, "preserved/manual.txt"), "utf8"), "keep");
 });
 
 test("workspace skill sync preserves generic lock entries it did not manage", () => {
