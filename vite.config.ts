@@ -41,12 +41,28 @@ export default defineConfig({
       "quality/no-unknown-returns": "off",
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unsafe-argument": "off",
-      "typescript/no-unsafe-assignment": "off",
-      "typescript/no-unsafe-call": "off",
-      "typescript/no-unsafe-member-access": "off",
+      "typescript/no-unsafe-assignment": "error",
+      "typescript/no-unsafe-call": "error",
+      "typescript/no-unsafe-member-access": "error",
       "typescript/no-unsafe-type-assertion": "off",
     },
     overrides: [
+      {
+        files: ["parity/scenarios.ts"],
+        rules: {
+          "typescript/no-unsafe-assignment": "off",
+          "typescript/no-unsafe-call": "off",
+          "typescript/no-unsafe-member-access": "off",
+        },
+      },
+      {
+        files: [
+          "test/cli-commands.test.ts",
+          "test/parity-oracle.test.ts",
+          "test/security-boundaries.test.ts",
+        ],
+        rules: { "typescript/no-unsafe-call": "off" },
+      },
       {
         files: ["src/cli.ts", "scripts/**", "parity/capture.ts"],
         rules: { "no-console": "off" },
