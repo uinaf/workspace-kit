@@ -68,6 +68,11 @@ Enable it with `"skills": {}` in `workspace.json`, then run
 - Sync removes a copy that left the manifest only when
   `skills/workspace-kit-lock.json` and `skills-lock.json` still record the
   same source.
+- After an interrupted removal, rerun `skills sync`. If both the copy and
+  its dependency entry are gone, sync clears the stale ownership record.
+  If an install stops before ownership is recorded, move the unverified
+  copy outside `.agents/skills/` before retrying. Compare it with the new
+  copy before discarding anything.
 
 Commit both lock files with the copied remote skills. `skills check` verifies
 declarations, links, copies, and provenance offline; `doctor` runs it when
