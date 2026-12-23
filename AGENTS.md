@@ -33,9 +33,3 @@ pnpm exec vp check --fix                # format and lint
 ```
 
 Docs-only changes need no runtime proof.
-
-## Releases
-
-Every push to `main` whose commits warrant a version publishes to npm; the
-commit analyzer in [`.releaserc.json`](.releaserc.json) decides. Never move or
-delete a `v*` tag.
