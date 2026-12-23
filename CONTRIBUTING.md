@@ -25,5 +25,4 @@ changing a check's behavior.
 
 ## Pull requests
 
-Use Conventional Commits; the prefix decides the release
-([Releases](AGENTS.md#releases)). `main` requires green CI and signed commits.
+Use Conventional Commits. `main` requires green CI and signed commits.
