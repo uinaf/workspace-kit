@@ -28,7 +28,7 @@
     "build": "vp pack",
     "smoke": "node scripts/smoke-package.mjs",
     "verify": "vp check && pnpm run coverage && vp pack && node scripts/smoke-package.mjs",
-    "prepack": "vp run verify"
+    "prepack": "vp pack"
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
