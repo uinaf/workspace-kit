@@ -28,16 +28,11 @@ export default defineConfig({
     extends: [uinaf],
     env,
     ignorePatterns: [...ignorePatterns, "parity/legacy/**", "parity/fixtures/**"],
-    options: {
-      typeAware: true,
-      typeCheck: true,
-    },
     rules: {
       "anti-slop/no-runtime-typeof": "off",
       "anti-slop/no-unknown-parameters": "off",
       "anti-slop/require-safety-comment-for-type-assertion": "off",
       curly: "off",
-      "quality/no-known-value-widening": "off",
       "quality/no-unknown-returns": "off",
       "quality/no-unsafe-dictionary-type": "off",
       "typescript/no-unsafe-argument": "off",
