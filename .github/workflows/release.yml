@@ -20,7 +20,7 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    uses: uinaf/.github/.github/workflows/release-npm.yml@8ee24a516ae30211cc59db779f3e001d50b0da6d # v4.3.0
+    uses: uinaf/.github/.github/workflows/release-npm.yml@5f3901bedcc798f8c00bbbd6775e56f5e4a5c99f # v4.3.1
     with:
       extra-plugins: |
         @semantic-release/commit-analyzer@13.0.1
