@@ -94,9 +94,9 @@ export function readRegistry(root: string, config: RegistryConfig): unknown {
       loaded.set(canonical, result);
 
       return result;
-    } catch (cause) {
-      throw new Error(`${file}: ${cause instanceof Error ? cause.message : String(cause)}`, {
-        cause,
+    } catch (error) {
+      throw new Error(`${file}: ${error instanceof Error ? error.message : String(error)}`, {
+        cause: error,
       });
     }
   }
