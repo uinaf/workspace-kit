@@ -18,16 +18,6 @@ jobs:
     if: ${{ !contains(github.event.head_commit.message, '[skip ci]') }}
     needs: [verify]
     permissions:
-      contents: read
+      contents: write
       id-token: write
-    uses: uinaf/.github/.github/workflows/release-npm.yml@b1d7cc97216b9a82a340a63c0d33792ccd8108db # v4.5.0
-    with:
-      extra-plugins: |
-        @semantic-release/commit-analyzer@13.0.1
-        @semantic-release/release-notes-generator@14.1.1
-        @semantic-release/npm@13.1.5
-        @semantic-release/exec@7.1.0
-        @semantic-release/github@12.0.8
-        conventional-changelog-conventionalcommits@9.3.1
-    secrets:
-      UINAF_CI_APP_PRIVATE_KEY: ${{ secrets.UINAF_CI_APP_PRIVATE_KEY }}
+    uses: uinaf/.github/.github/workflows/publish-npm.yml@1e9503bfc762bae1e3edb8b7d8f827163c8d5e31 # v4.20.0
