@@ -11,7 +11,7 @@ import {
   writeWorkspaceText,
 } from "./lib/workspaceFs.ts";
 
-export const SKILLS_CLI_VERSION = "1.5.20";
+export const SKILLS_CLI_VERSION = "1.12.2";
 
 type RemoteSkill = { name: string; source: string };
 
