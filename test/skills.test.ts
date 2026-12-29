@@ -120,6 +120,22 @@ test("workspace skill check reconciles the declared discovery tree and lock", ()
   assert.match(workspaceSkillErrors(root, config)[0] ?? "", /JSON|Unexpected/);
 });
 
+test("workspace skill checks accept CLI v2 locks and reject unknown versions", () => {
+  const root = greenWorkspace();
+  const path = join(root, "skills-lock.json");
+
+  const skills = {
+    "remote-skill": { source: "fixture/skills", sourceType: "github", installMode: "copy" },
+  };
+
+  writeFileSync(path, JSON.stringify({ version: 2, skills }));
+  assert.deepEqual(workspaceSkillErrors(root, config), []);
+  writeFileSync(path, JSON.stringify({ version: 3, skills }));
+  assert.deepEqual(workspaceSkillErrors(root, config), [
+    "skills-lock.json must contain version 1 or 2 and a skills object",
+  ]);
+});
+
 test("workspace skill declarations reject malformed ownership boundaries", () => {
   const collision = scratch();
   writeSkill(collision, "skills", "same-skill");
