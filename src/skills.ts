@@ -11,7 +11,7 @@ import {
   writeWorkspaceText,
 } from "./lib/workspaceFs.ts";
 
-export const SKILLS_CLI_VERSION = "1.5.20";
+export const SKILLS_CLI_VERSION = "1.12.2";
 
 type RemoteSkill = { name: string; source: string };
 
@@ -270,8 +270,12 @@ function readSkillLock(repoRoot: string): SkillLock | string | undefined {
     return errorText(error);
   }
 
-  if (!isRecord(parsed) || parsed.version !== 1 || !isRecord(parsed.skills)) {
-    return "skills-lock.json must contain version 1 and a skills object";
+  if (
+    !isRecord(parsed) ||
+    (parsed.version !== 1 && parsed.version !== 2) ||
+    !isRecord(parsed.skills)
+  ) {
+    return "skills-lock.json must contain version 1 or 2 and a skills object";
   }
 
   return { skills: parsed.skills };
