@@ -220,10 +220,11 @@ export function initWorkspace(
     unlinkWorkspaceLink(root, "CLAUDE.md");
     writeWorkspaceText(root, "CLAUDE.md", CLAUDE_POINTER, { exclusive: true });
     created.push("CLAUDE.md");
-    dropClaudeLinkRule(root);
   } else {
     put("CLAUDE.md", CLAUDE_POINTER);
   }
+
+  dropClaudeLinkRule(root);
 
   put("package.json", packageSkeleton(profile));
   const docsIndex = wiki ? "docs/index.md" : "docs/README.md";
@@ -342,33 +343,29 @@ pnpm verify
   return { created, skipped };
 }
 
+function isGeneratedClaudePointer(root: string): boolean {
+  return (
+    workspaceLstat(root, "CLAUDE.md")?.isFile() === true &&
+    readWorkspaceText(root, "CLAUDE.md") === CLAUDE_POINTER
+  );
+}
+
 function dropClaudeLinkRule(root: string): void {
   if (!workspaceLstat(root, "workspace.json")) return;
 
   const raw: unknown = JSON.parse(readWorkspaceText(root, "workspace.json"));
 
-  if (typeof raw !== "object" || raw === null || !("links" in raw) || !Array.isArray(raw.links)) {
-    return;
-  }
+  if (!isRecord(raw) || !Array.isArray(raw.links)) return;
 
-  const kept = raw.links.filter(
-    (rule: unknown) =>
-      !(
-        typeof rule === "object" &&
-        rule !== null &&
-        "path" in rule &&
-        rule.path === "CLAUDE.md" &&
-        "target" in rule &&
-        typeof rule.target === "string" &&
-        isAgentsLink(rule.target)
-      ),
+  const stale = (parseWorkspaceConfig(raw).links ?? []).findIndex(
+    (rule) => rule.path === "CLAUDE.md" && rule.target === "AGENTS.md",
   );
 
-  if (kept.length === raw.links.length) return;
+  if (stale === -1 || !isGeneratedClaudePointer(root)) return;
 
   writeWorkspaceText(
     root,
     "workspace.json",
-    `${JSON.stringify({ ...raw, links: kept }, null, 2)}\n`,
+    `${JSON.stringify({ ...raw, links: raw.links.toSpliced(stale, 1) }, null, 2)}\n`,
   );
 }
