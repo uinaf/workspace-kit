@@ -153,6 +153,109 @@ test("init replaces a CLAUDE.md symlink with an @AGENTS.md import and drops its 
   assert.equal(verify.status, 0, verify.stderr);
 });
 
+const keptLinkRule = { path: "./docs//ALIAS.md", target: "./README.md" };
+
+function workspaceWithClaudeRule(rule: { path: string; target: string }) {
+  const dir = tempDir("init-claude-rule-");
+  initWorkspace(dir, "work");
+  const configPath = join(dir, "workspace.json");
+  const config = JSON.parse(readFileSync(configPath, "utf8")) as Record<string, unknown>;
+  config.links = [keptLinkRule, rule];
+  writeFileSync(configPath, `${JSON.stringify(config, null, 2)}\n`);
+  symlinkSync("README.md", join(dir, "docs", "ALIAS.md"));
+  execSync("git init -q", { cwd: dir });
+
+  const verify = () => spawnSync(process.execPath, [cli, "verify"], { cwd: dir, encoding: "utf8" });
+
+  return { dir, configPath, verify };
+}
+
+for (const rule of [
+  { path: "./CLAUDE.md", target: "AGENTS.md" },
+  { path: "CLAUDE.md", target: "docs/../AGENTS.md" },
+  { path: String.raw`.\CLAUDE.md`, target: String.raw`.\AGENTS.md` },
+]) {
+  const spelling = `${rule.path} -> ${rule.target}`;
+
+  test(`init converts the symlink and drops the rule spelled ${spelling}`, () => {
+    const { dir, configPath, verify } = workspaceWithClaudeRule(rule);
+    rmSync(join(dir, "CLAUDE.md"));
+    symlinkSync("AGENTS.md", join(dir, "CLAUDE.md"));
+    const before = verify();
+    assert.equal(before.status, 0, before.stderr);
+
+    initWorkspace(dir, "work");
+
+    assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), "@AGENTS.md\n");
+    assert.deepEqual(JSON.parse(readFileSync(configPath, "utf8")).links, [keptLinkRule]);
+    const after = verify();
+    assert.equal(after.status, 0, after.stderr);
+  });
+
+  test(`init recovers a converted workspace that kept the rule spelled ${spelling}`, () => {
+    const { dir, configPath, verify } = workspaceWithClaudeRule(rule);
+    const before = verify();
+    assert.equal(before.status, 1);
+    assert.match(before.stderr, /CLAUDE\.md should be a symlink to AGENTS\.md/);
+
+    initWorkspace(dir, "work");
+
+    assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), "@AGENTS.md\n");
+    assert.deepEqual(JSON.parse(readFileSync(configPath, "utf8")).links, [keptLinkRule]);
+    const after = verify();
+    assert.equal(after.status, 0, after.stderr);
+
+    const recovered = readFileSync(configPath, "utf8");
+    initWorkspace(dir, "work");
+    assert.equal(readFileSync(configPath, "utf8"), recovered);
+  });
+}
+
+test("init drops the link rule when it writes a missing CLAUDE.md", () => {
+  const { dir, configPath, verify } = workspaceWithClaudeRule({
+    path: "./CLAUDE.md",
+    target: "AGENTS.md",
+  });
+
+  rmSync(join(dir, "CLAUDE.md"));
+
+  assert.deepEqual(initWorkspace(dir, "work").created, ["CLAUDE.md"]);
+
+  assert.deepEqual(JSON.parse(readFileSync(configPath, "utf8")).links, [keptLinkRule]);
+  const after = verify();
+  assert.equal(after.status, 0, after.stderr);
+});
+
+test("init leaves an authored CLAUDE.md and its link rule alone", () => {
+  for (const content of ["@AGENTS.md", "@AGENTS.md\n\nOwner notes.\n", "# Owner notes\n"]) {
+    const { dir, configPath } = workspaceWithClaudeRule({
+      path: "./CLAUDE.md",
+      target: "AGENTS.md",
+    });
+
+    writeFileSync(join(dir, "CLAUDE.md"), content);
+    const before = readFileSync(configPath, "utf8");
+
+    initWorkspace(dir, "work");
+
+    assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), content);
+    assert.equal(readFileSync(configPath, "utf8"), before);
+  }
+});
+
+test("init keeps a CLAUDE.md link rule with another target", () => {
+  const { dir, configPath } = workspaceWithClaudeRule({
+    path: "./CLAUDE.md",
+    target: "docs/README.md",
+  });
+
+  const before = readFileSync(configPath, "utf8");
+
+  initWorkspace(dir, "work");
+
+  assert.equal(readFileSync(configPath, "utf8"), before);
+});
+
 test("init keeps a CLAUDE.md symlink that points elsewhere", () => {
   const dir = tempDir("init-claude-other-");
   writeFileSync(join(dir, "OTHER.md"), "# Other\n");
