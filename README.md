@@ -41,7 +41,7 @@ workspace's own CI
 
 ## Contributing
 
-See [CONTRIBUTING.md](CONTRIBUTING.md). Vulnerabilities:
+See [CONTRIBUTING.md](https://github.com/uinaf/workspace-kit/blob/main/CONTRIBUTING.md). Vulnerabilities:
 [SECURITY.md](https://github.com/uinaf/workspace-kit/security/policy).
 
 ## License
