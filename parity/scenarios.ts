@@ -12,6 +12,44 @@ export type Sink = {
 
 export const PARITY_EXEMPT = new Set(["contract-usage-error"]);
 
+type MutableContract = Record<string, unknown> & {
+  repository: string;
+  peerRepository: string;
+  sharedAncestor: string;
+  requiredOwnerPaths: Array<string>;
+  forbiddenOwnerPaths: Array<string>;
+};
+
+function isStringList(value: unknown): value is Array<string> {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
+
+function isMutableContract(value: unknown): value is MutableContract {
+  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
+  const record = value;
+
+  return (
+    "repository" in record &&
+    typeof record.repository === "string" &&
+    "peerRepository" in record &&
+    typeof record.peerRepository === "string" &&
+    "sharedAncestor" in record &&
+    typeof record.sharedAncestor === "string" &&
+    "requiredOwnerPaths" in record &&
+    isStringList(record.requiredOwnerPaths) &&
+    "forbiddenOwnerPaths" in record &&
+    isStringList(record.forbiddenOwnerPaths)
+  );
+}
+
+function readContractFixture(path: string): MutableContract {
+  const parsed: unknown = JSON.parse(readFileSync(path, "utf8"));
+
+  if (!isMutableContract(parsed)) throw new Error(`${path} must contain a workspace contract`);
+
+  return parsed;
+}
+
 export function utcToday(): string {
   return new Date().toISOString().slice(0, 10);
 }
@@ -175,7 +213,7 @@ export function runScenarios(opts: BuildOptions & { runner: Runner; sink: Sink }
     sh(peer, "git remote set-url origin git@github.com:fixture-owner/peer-workspace.git");
     sh(peer, `git reset -q --hard ${ancestor}`);
     const peerContractPath = join(peer, "workspace.contract.json");
-    const peerContract = JSON.parse(readFileSync(peerContractPath, "utf8"));
+    const peerContract = readContractFixture(peerContractPath);
     peerContract.repository = "fixture-owner/peer-workspace";
     peerContract.peerRepository = "fixture-owner/fixture-workspace";
     peerContract.sharedAncestor = ancestor;
@@ -192,7 +230,7 @@ export function runScenarios(opts: BuildOptions & { runner: Runner; sink: Sink }
     sh(opts.workRoot, `git clone -q --no-hardlinks ${JSON.stringify(base)} peer-shared`);
     sh(shared, "git remote set-url origin git@github.com:fixture-owner/peer-workspace.git");
     const sharedContractPath = join(shared, "workspace.contract.json");
-    const sharedContract = JSON.parse(readFileSync(sharedContractPath, "utf8"));
+    const sharedContract = readContractFixture(sharedContractPath);
     sharedContract.repository = "fixture-owner/peer-workspace";
     sharedContract.peerRepository = "fixture-owner/fixture-workspace";
     writeFileSync(sharedContractPath, `${JSON.stringify(sharedContract, null, 2)}\n`);
@@ -211,7 +249,7 @@ export function runScenarios(opts: BuildOptions & { runner: Runner; sink: Sink }
     const dir = buildBase(opts, "errors-contract");
     sh(dir, "git remote set-url origin git@github.com:someone-else/elsewhere.git");
     const contractPath = join(dir, "workspace.contract.json");
-    const contract = JSON.parse(readFileSync(contractPath, "utf8"));
+    const contract = readContractFixture(contractPath);
     contract.sharedAncestor = "a".repeat(40);
     contract.forbiddenOwnerPaths.push("secret/");
     writeFileSync(contractPath, `${JSON.stringify(contract, null, 2)}\n`);
