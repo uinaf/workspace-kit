@@ -1,5 +1,6 @@
 import { mkdirSync, realpathSync } from "node:fs";
 import packageJson from "../package.json" with { type: "json" };
+import { isPnpmPackageManagerPin } from "./checks/packageManager.ts";
 import { parseWorkspaceConfig } from "./config.ts";
 import { kitVersion } from "./version.ts";
 import { registryPointers } from "./registryPointers.ts";
@@ -145,7 +146,7 @@ function assertCompatiblePackage(root: string, profile: Profile): void {
   if (
     !scriptsMatch ||
     dependencies["@uinaf/workspace-kit"] !== kitVersion() ||
-    packageManager !== expected.packageManager
+    !isPnpmPackageManagerPin(packageManager)
   ) {
     throw new Error(
       `package.json is not compatible with init --profile ${profile}; follow the existing-workspace adoption steps in docs/convention.md`,

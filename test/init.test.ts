@@ -296,6 +296,25 @@ test("init stops before scaffolding around an incompatible existing package", ()
   assert.equal(existsSync(join(dir, "AGENTS.md")), false);
 });
 
+test("init accepts an existing workspace with another pnpm pin", () => {
+  const dir = scratchDirectory("init-existing-pnpm-");
+  initWorkspace(dir, "work");
+
+  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+    packageManager: string;
+  };
+
+  manifest.packageManager = "pnpm@1.2.3";
+  writeFileSync(join(dir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+
+  assert.equal(initWorkspace(dir, "work").created.length, 0);
+  assert.equal(
+    (JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { packageManager: string })
+      .packageManager,
+    manifest.packageManager,
+  );
+});
+
 test("init refuses a matching package that is missing the pnpm pin", () => {
   const dir = scratchDirectory("init-unpinned-");
   writeFileSync(
