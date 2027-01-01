@@ -62,6 +62,17 @@ test("config enables the conventional workspace skill manifest", () => {
   assert.throws(() => parseWorkspaceConfig({ skills: true }), /skills must be an object/);
 });
 
+test("config rejects non-list and non-string workspace path lists", () => {
+  assert.throws(
+    () => parseWorkspaceConfig({ required: "AGENTS.md" }),
+    /required must be an array of strings/,
+  );
+  assert.throws(
+    () => parseWorkspaceConfig({ required: ["AGENTS.md", 1] }),
+    /required must be an array of strings/,
+  );
+});
+
 test("wiki root defaults to docs and stays inside the workspace", () => {
   assert.deepEqual(parseWorkspaceConfig({ wiki: {} }).wiki, { root: "docs" });
   assert.throws(() => parseWorkspaceConfig({ wiki: { root: "../out" } }), /wiki.root/);
