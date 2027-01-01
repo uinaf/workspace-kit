@@ -23,6 +23,7 @@ import { packageManagerErrors } from "./checks/packageManager.ts";
 import { limitWarnings } from "./checks/limits.ts";
 import { validateRegistry } from "./checks/registry.ts";
 import { initWorkspace } from "./init.ts";
+import type { Profile } from "./init.ts";
 import { registryPointers } from "./registryPointers.ts";
 import { installHooks } from "./hooks.ts";
 import {
@@ -68,6 +69,12 @@ commands:
 function usageExit(): never {
   process.stderr.write(USAGE);
   process.exit(2);
+}
+
+const PROFILES: ReadonlyArray<Profile> = ["personal", "runtime", "work"];
+
+function isProfile(value: string): value is Profile {
+  return PROFILES.some((profile) => profile === value);
 }
 
 function failWith(message: string): never {
@@ -432,11 +439,11 @@ function main(): void {
       }
     }
 
-    if (!["personal", "runtime", "work"].includes(profile)) usageExit();
+    if (!isProfile(profile)) usageExit();
     let result;
 
     try {
-      result = initWorkspace(dir, profile as "personal" | "runtime" | "work", { wiki });
+      result = initWorkspace(dir, profile, { wiki });
     } catch (error) {
       failWith(error instanceof Error ? error.message : String(error));
     }
