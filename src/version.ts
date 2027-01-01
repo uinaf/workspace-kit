@@ -90,6 +90,27 @@ export function resolveKitVersion(packageRoot: string): string {
   }, packageVersion(packageRoot));
 }
 
+export function kitEngines(): { node: string } {
+  const pkg: unknown = JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "package.json"), "utf8"),
+  );
+
+  if (pkg && typeof pkg === "object" && "engines" in pkg) {
+    const engines = pkg.engines;
+
+    if (
+      engines &&
+      typeof engines === "object" &&
+      "node" in engines &&
+      typeof engines.node === "string"
+    ) {
+      return { node: engines.node };
+    }
+  }
+
+  throw new Error("package.json is missing engines.node");
+}
+
 let sourceVersion: string | undefined;
 
 export function kitVersion(): string {

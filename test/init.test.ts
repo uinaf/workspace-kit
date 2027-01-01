@@ -46,10 +46,15 @@ for (const profile of ["personal", "runtime", "work"] as const) {
       const packageJson = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
         scripts: Record<string, string>;
         devDependencies: Record<string, string>;
+        engines: { node: string };
         packageManager: string;
+      };
+      const rootPackageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+        engines: { node: string };
       };
 
       assert.equal(packageJson.devDependencies["@uinaf/workspace-kit"], kitVersion());
+      assert.deepEqual(packageJson.engines, rootPackageJson.engines);
       assert.equal(packageJson.scripts.doctor, "workspace-kit doctor");
       assert.equal(packageJson.scripts.test, "pnpm verify");
       assert.equal(packageJson.scripts.verify, "workspace-kit verify");
