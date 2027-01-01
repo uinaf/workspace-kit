@@ -23,6 +23,8 @@
     "access": "public"
   },
   "scripts": {
+    "check": "vp check",
+    "format": "vp fmt",
     "test": "vp test run",
     "coverage": "node scripts/coverage.mjs",
     "build": "vp pack",
@@ -37,7 +39,6 @@
     "c8": "12.0.0",
     "skills": "1.12.2",
     "typescript": "^7.0.2",
-    "vite": "catalog:",
     "vite-plus": "catalog:"
   },
   "engines": {
