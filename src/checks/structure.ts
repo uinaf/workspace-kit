@@ -7,6 +7,10 @@ import {
 } from "../lib/workspaceFs.ts";
 import { readRegistry } from "../readRegistry.ts";
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
 export function requiredFileErrors(required: Array<string>): Array<string> {
   const bad: Array<string> = [];
 
@@ -91,12 +95,12 @@ export function registryDefinition(registry: RegistryConfig, repoRoot = ".") {
         }
 
         for (const entry of entries) {
-          if (!entry || typeof entry !== "object" || Array.isArray(entry)) {
+          if (!isRecord(entry)) {
             bad.push(`${file} category ${category} has a non-object entry`);
             continue;
           }
 
-          const record = entry as Record<string, unknown>;
+          const record = entry;
 
           for (const key of registry.entry.required) {
             if (!(key in record) || typeof record[key] !== "string" || record[key].length === 0) {
