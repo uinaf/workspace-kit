@@ -19,7 +19,7 @@ export default defineConfig({
     },
   },
   staged: {
-    "*.{js,mjs,cjs,ts,mts,cts}": "vp check --fix",
+    "*": "vp check --fix",
   },
   fmt: {
     ignorePatterns: ["parity/legacy/**", "parity/fixtures/**"],
