@@ -1,6 +1,7 @@
 import { mkdirSync, realpathSync } from "node:fs";
+import packageJson from "../package.json" with { type: "json" };
 import { parseWorkspaceConfig } from "./config.ts";
-import { kitEngines, kitPackageManager, kitVersion } from "./version.ts";
+import { kitVersion } from "./version.ts";
 import { registryPointers } from "./registryPointers.ts";
 import {
   createWorkspaceLink,
@@ -103,8 +104,8 @@ function packageDefinition(profile: Profile) {
     private: true,
     scripts,
     devDependencies: { "@uinaf/workspace-kit": kitVersion() },
-    engines: kitEngines(),
-    packageManager: kitPackageManager(),
+    engines: { node: packageJson.engines.node },
+    packageManager: packageJson.packageManager,
   };
 }
 

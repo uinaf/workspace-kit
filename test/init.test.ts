@@ -47,7 +47,9 @@ for (const profile of ["personal", "runtime", "work"] as const) {
         scripts: Record<string, string>;
         devDependencies: Record<string, string>;
         engines: { node: string };
+        packageManager: string;
       };
+
       const rootPackageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
         engines: { node: string };
         packageManager: string;
