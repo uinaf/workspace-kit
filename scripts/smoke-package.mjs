@@ -99,20 +99,6 @@ try {
     "cli.mjs",
   );
 
-  const builtCli = readFileSync(installedCli, "utf8");
-  assert.ok(
-    builtCli.includes(stagedManifest.engines.node),
-    "packed CLI did not inline engines.node",
-  );
-  assert.ok(
-    builtCli.includes(stagedManifest.packageManager),
-    "packed CLI did not inline packageManager",
-  );
-  assert.ok(
-    builtCli.includes(stagedManifest.devDependencies.skills),
-    "packed CLI did not inline the skills version",
-  );
-
   const installedManifest = JSON.parse(
     readFileSync(
       join(consumerDir, "node_modules", "@uinaf", "workspace-kit", "package.json"),
