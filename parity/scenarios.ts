@@ -1,6 +1,7 @@
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { execSync } from "node:child_process";
 import { join } from "node:path";
+import { isRecord, isStringList } from "../src/lib/validation.ts";
 
 export type RunResult = { stdout: string; stderr: string; status: number | null };
 
@@ -20,25 +21,15 @@ type MutableContract = Record<string, unknown> & {
   forbiddenOwnerPaths: Array<string>;
 };
 
-function isStringList(value: unknown): value is Array<string> {
-  return Array.isArray(value) && value.every((item) => typeof item === "string");
-}
-
 function isMutableContract(value: unknown): value is MutableContract {
-  if (value === null || typeof value !== "object" || Array.isArray(value)) return false;
-  const record = value;
+  if (!isRecord(value)) return false;
 
   return (
-    "repository" in record &&
-    typeof record.repository === "string" &&
-    "peerRepository" in record &&
-    typeof record.peerRepository === "string" &&
-    "sharedAncestor" in record &&
-    typeof record.sharedAncestor === "string" &&
-    "requiredOwnerPaths" in record &&
-    isStringList(record.requiredOwnerPaths) &&
-    "forbiddenOwnerPaths" in record &&
-    isStringList(record.forbiddenOwnerPaths)
+    typeof value.repository === "string" &&
+    typeof value.peerRepository === "string" &&
+    typeof value.sharedAncestor === "string" &&
+    isStringList(value.requiredOwnerPaths) &&
+    isStringList(value.forbiddenOwnerPaths)
   );
 }
 

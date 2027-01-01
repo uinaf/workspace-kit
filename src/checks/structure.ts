@@ -5,11 +5,8 @@ import {
   readWorkspaceLink,
   workspaceLstat,
 } from "../lib/workspaceFs.ts";
+import { isRecord } from "../lib/validation.ts";
 import { readRegistry } from "../readRegistry.ts";
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function requiredFileErrors(required: Array<string>): Array<string> {
   const bad: Array<string> = [];
@@ -100,16 +97,14 @@ export function registryDefinition(registry: RegistryConfig, repoRoot = ".") {
             continue;
           }
 
-          const record = entry;
-
           for (const key of registry.entry.required) {
-            if (!(key in record) || typeof record[key] !== "string" || record[key].length === 0) {
+            if (!(key in entry) || typeof entry[key] !== "string" || entry[key].length === 0) {
               bad.push(`${file} category ${category} entry missing string ${key}`);
             }
           }
 
           for (const key of registry.entry.optional) {
-            if (key in record && (typeof record[key] !== "string" || record[key].length === 0)) {
+            if (key in entry && (typeof entry[key] !== "string" || entry[key].length === 0)) {
               bad.push(`${file} category ${category} entry has invalid ${key}`);
             }
           }

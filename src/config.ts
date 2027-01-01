@@ -4,6 +4,7 @@ import {
   readWorkspaceText,
 } from "./lib/workspaceFs.ts";
 import { isGitRepositoryPath, normalizeGitHost } from "./lib/gitRemote.ts";
+import { isRecord, isStringList } from "./lib/validation.ts";
 
 export type LinkRule = { path: string; target: string };
 
@@ -58,14 +59,6 @@ export const CONFIG_FILE = "workspace.json";
 
 function fail(message: string): never {
   throw new Error(message);
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
-function isStringList(value: unknown): value is Array<string> {
-  return Array.isArray(value) && value.every((item) => typeof item === "string");
 }
 
 function stringList(value: unknown, field: string): Array<string> {

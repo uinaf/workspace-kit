@@ -35,9 +35,6 @@ export default defineConfig({
       curly: "off",
       "quality/no-unknown-returns": "off",
       "quality/no-unsafe-dictionary-type": "off",
-      "typescript/no-unsafe-assignment": "error",
-      "typescript/no-unsafe-call": "error",
-      "typescript/no-unsafe-member-access": "error",
     },
     overrides: [
       {

@@ -2,6 +2,7 @@ import { mkdirSync, realpathSync } from "node:fs";
 import packageJson from "../package.json" with { type: "json" };
 import { isPnpmPackageManagerPin } from "./checks/packageManager.ts";
 import { parseWorkspaceConfig } from "./config.ts";
+import { isRecord } from "./lib/validation.ts";
 import { kitVersion } from "./version.ts";
 import { registryPointers } from "./registryPointers.ts";
 import {
@@ -112,10 +113,6 @@ function packageDefinition(profile: Profile) {
 
 function packageSkeleton(profile: Profile): string {
   return `${JSON.stringify(packageDefinition(profile), null, 2)}\n`;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function assertCompatiblePackage(root: string, profile: Profile): void {

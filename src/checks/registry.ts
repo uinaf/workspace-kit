@@ -7,6 +7,7 @@ import { portablePathIdentity } from "../config.ts";
 import type { ProjectRegistryConfig, RegistryConfig } from "../config.ts";
 import { isGitRepositoryPath, parseGitRemote } from "../lib/gitRemote.ts";
 import { gitEnvironmentForRepository } from "../lib/gitProcess.ts";
+import { isRecord } from "../lib/validation.ts";
 import { workspaceLstat } from "../lib/workspaceFs.ts";
 import { registryDefinition } from "./structure.ts";
 
@@ -52,10 +53,6 @@ function lstatOrUndefined(path: string): Stats | undefined {
     if (errorCode(error) === "ENOENT") return undefined;
     throw error;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function unsafeProjectPath(path: string, pathPrefix: string): boolean {
