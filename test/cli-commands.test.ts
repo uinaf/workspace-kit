@@ -273,6 +273,14 @@ test("init points workspace owners to the packaged bootstrap convention", () => 
   assert.match(result.stdout, /enable the hook with: pnpm hooks:install/);
 });
 
+test("init rejects unknown profiles with usage text", () => {
+  const parent = tempDir("init-profile-");
+  const result = kit(parent, "init", "--profile", "unknown");
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /^usage: workspace-kit <command>/);
+  assert.equal(existsSync(join(parent, "AGENTS.md")), false);
+});
+
 test("init --dir pointing at an existing file fails cleanly", () => {
   const parent = tempDir("notadir-");
   const file = join(parent, "occupied");

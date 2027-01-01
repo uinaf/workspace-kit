@@ -1,11 +1,8 @@
 import type { PackageManagerConfig } from "../config.ts";
+import { isRecord } from "../lib/validation.ts";
 import { readWorkspaceText, workspaceLstat } from "../lib/workspaceFs.ts";
 
 const FOREIGN_LOCKFILES = ["package-lock.json", "yarn.lock"] as const;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 export function isPnpmPackageManagerPin(value: unknown): value is string {
   return typeof value === "string" && /^pnpm@\d+\.\d+\.\d+(?:\+[A-Za-z0-9._-]+)?$/.test(value);

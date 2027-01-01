@@ -1,6 +1,7 @@
 import { realpathSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import type { RegistryConfig } from "./config.ts";
+import { isRecord } from "./lib/validation.ts";
 import { readWorkspaceText } from "./lib/workspaceFs.ts";
 
 type Entry = Record<string, unknown>;
@@ -9,13 +10,9 @@ type Categories = Map<string, Array<Entry>>;
 
 export const source = Symbol("registry source");
 
-function record(value: unknown): value is Entry {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function reference(value: unknown) {
   if (
-    !record(value) ||
+    !isRecord(value) ||
     typeof value.workspace !== "string" ||
     !value.workspace ||
     /[:\\\0\r\n`]/.test(value.workspace) ||
@@ -60,13 +57,13 @@ export function readRegistry(root: string, config: RegistryConfig): unknown {
       active.add(canonical);
       const data: unknown = JSON.parse(readWorkspaceText(canonical, config.file));
 
-      if (!record(data)) throw new Error("expected an object of category arrays");
+      if (!isRecord(data)) throw new Error("expected an object of category arrays");
       const result: Categories = new Map();
 
       for (const [category, entries] of Object.entries(data)) {
         if (category === "extends") continue;
 
-        if (!Array.isArray(entries) || !entries.every(record))
+        if (!Array.isArray(entries) || !entries.every(isRecord))
           throw new Error(`invalid category ${category}`);
 
         if (canonical !== base)

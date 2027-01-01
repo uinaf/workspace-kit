@@ -118,6 +118,12 @@ test("package-manager check reports missing and unreadable package metadata", ()
     ["package.json: is not valid JSON"],
   );
 
+  writeFileSync(join(dir, "package.json"), "[]\n");
+  assert.deepEqual(
+    inDir(dir, () => packageManagerErrors(enforced)),
+    ["package.json: packageManager must be a pnpm@ pin"],
+  );
+
   const unreadable = scratch();
   mkdirSync(join(unreadable, "package.json"));
   const readErrors = inDir(unreadable, () => packageManagerErrors(enforced));

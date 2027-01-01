@@ -4,6 +4,7 @@ import { posix, resolve, win32 } from "node:path";
 import type { HandoffConfig } from "../config.ts";
 import { parseGitRemote } from "../lib/gitRemote.ts";
 import { gitEnvironmentForRepository } from "../lib/gitProcess.ts";
+import { isRecord, isStringList } from "../lib/validation.ts";
 import { readWorkspaceText } from "../lib/workspaceFs.ts";
 
 export type Contract = {
@@ -30,11 +31,9 @@ function git(repoRoot: string, args: Array<string>): GitResult {
 }
 
 function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error("contract must be an object");
-  }
+  if (!isRecord(value)) throw new Error("contract must be an object");
 
-  return value as Record<string, unknown>;
+  return value;
 }
 
 function text(value: unknown, field: string): string {
@@ -46,11 +45,9 @@ function text(value: unknown, field: string): string {
 }
 
 function textList(value: unknown, field: string): Array<string> {
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    throw new Error(`${field} must be an array of strings`);
-  }
+  if (!isStringList(value)) throw new Error(`${field} must be an array of strings`);
 
-  return value as Array<string>;
+  return value;
 }
 
 export function loadContract(repoRoot = ".", file = "workspace.contract.json"): Contract {

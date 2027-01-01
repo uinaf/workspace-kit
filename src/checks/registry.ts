@@ -7,6 +7,7 @@ import { portablePathIdentity } from "../config.ts";
 import type { ProjectRegistryConfig, RegistryConfig } from "../config.ts";
 import { isGitRepositoryPath, parseGitRemote } from "../lib/gitRemote.ts";
 import { gitEnvironmentForRepository } from "../lib/gitProcess.ts";
+import { isRecord } from "../lib/validation.ts";
 import { workspaceLstat } from "../lib/workspaceFs.ts";
 import { registryDefinition } from "./structure.ts";
 
@@ -52,10 +53,6 @@ function lstatOrUndefined(path: string): Stats | undefined {
     if (errorCode(error) === "ENOENT") return undefined;
     throw error;
   }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
 function unsafeProjectPath(path: string, pathPrefix: string): boolean {
@@ -109,14 +106,27 @@ function parseEntries(value: unknown, project: ProjectRegistryConfig): Array<Pro
 
     for (const value of categoryEntries) {
       if (!isRecord(value)) continue;
-      const name = value.name as string;
+      const name = value.name;
+      const repo = value.repo;
+      const path = value.path;
+      const mode = value.mode;
+
+      if (
+        typeof name !== "string" ||
+        typeof repo !== "string" ||
+        typeof path !== "string" ||
+        typeof mode !== "string"
+      ) {
+        continue;
+      }
+
       const catalogField = project.catalog?.field;
 
       const entry: ProjectEntry = {
         label: `${category}/${name}`,
-        repo: value.repo as string,
-        path: value.path as string,
-        mode: value.mode as string,
+        repo,
+        path,
+        mode,
       };
 
       if (typeof value.branch === "string") entry.branch = value.branch;

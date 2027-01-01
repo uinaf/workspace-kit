@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@types/node": "^26.0.0",
-    "@uinaf/oxlint-config": "3.0.0",
+    "@uinaf/oxlint-config": "4.0.0",
     "@vitest/coverage-v8": "catalog:",
     "c8": "12.0.0",
     "skills": "1.12.2",

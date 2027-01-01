@@ -112,6 +112,26 @@ test("registry validate rejects malformed optional fields before checkout inspec
   assert.doesNotMatch(catalogResult.stderr, /Git worktree/);
 });
 
+test("registry validate rejects malformed required fields and non-object entries", () => {
+  const home = scratch("registry-home-");
+  const dir = workspace({ tools: [project("alpha")] });
+  const projectsPath = join(dir, "projects.json");
+
+  const projects = JSON.parse(readFileSync(projectsPath, "utf8"));
+  projects.tools[0].name = 42;
+  writeFileSync(projectsPath, `${JSON.stringify(projects, null, 2)}\n`);
+  assert.match(
+    kit(dir, home, "registry", "validate").stderr,
+    /projects\.json category tools entry missing string name/,
+  );
+
+  writeFileSync(projectsPath, '{"tools":[42]}\n');
+  assert.match(
+    kit(dir, home, "registry", "validate").stderr,
+    /projects\.json category tools has a non-object entry/,
+  );
+});
+
 test("registry validate rejects invalid project policy and duplicate declarations", () => {
   const home = scratch("registry-home-");
 

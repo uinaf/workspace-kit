@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import packageJson from "../package.json" with { type: "json" };
 import type { SkillsConfig } from "./config.ts";
+import { isRecord } from "./lib/validation.ts";
 import {
   createWorkspaceLink,
   ensureWorkspaceDirectory,
@@ -39,10 +40,6 @@ export type SkillsRunner = (
     stdio: "inherit";
   },
 ) => RunResult;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function errorText(error: unknown): string {
   return error instanceof Error ? error.message : String(error);

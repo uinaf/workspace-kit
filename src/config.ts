@@ -4,6 +4,7 @@ import {
   readWorkspaceText,
 } from "./lib/workspaceFs.ts";
 import { isGitRepositoryPath, normalizeGitHost } from "./lib/gitRemote.ts";
+import { isRecord, isStringList } from "./lib/validation.ts";
 
 export type LinkRule = { path: string; target: string };
 
@@ -60,16 +61,10 @@ function fail(message: string): never {
   throw new Error(message);
 }
 
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
-
 function stringList(value: unknown, field: string): Array<string> {
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    fail(`${field} must be an array of strings`);
-  }
+  if (!isStringList(value)) fail(`${field} must be an array of strings`);
 
-  return value as Array<string>;
+  return value;
 }
 
 function workspacePathList(value: unknown, field: string): Array<string> {
@@ -124,10 +119,13 @@ function homePathPrefix(value: unknown, field: string): string {
   return prefix;
 }
 
-type KnownConfigKeys =
-  | true
-  | { readonly [key: string]: KnownConfigKeys }
-  | readonly [KnownConfigKeys];
+type KnownConfigRecord = { readonly [key: string]: KnownConfigKeys };
+
+type KnownConfigKeys = true | KnownConfigRecord | readonly [KnownConfigKeys];
+
+function isKnownConfigList(known: KnownConfigKeys): known is readonly [KnownConfigKeys] {
+  return Array.isArray(known);
+}
 
 const KNOWN_CONFIG_KEYS: KnownConfigKeys = {
   $schema: true,
@@ -167,26 +165,30 @@ function collectUnknownKeys(
 ): void {
   if (known === true) return;
 
-  if (Array.isArray(known)) {
+  if (isKnownConfigList(known)) {
     if (!Array.isArray(value)) return;
-    value.forEach((entry, index) => collectUnknownKeys(entry, known[0], `${path}[${index}]`, out));
+    const [childKnown] = known;
+    value.forEach((entry, index) =>
+      collectUnknownKeys(entry, childKnown, `${path}[${index}]`, out),
+    );
 
     return;
   }
 
   if (!isRecord(value)) return;
 
-  const fields = known as { readonly [key: string]: KnownConfigKeys };
-
   for (const [key, child] of Object.entries(value)) {
     const childPath = path ? `${path}.${key}` : key;
 
-    if (!Object.hasOwn(fields, key)) {
+    if (!Object.hasOwn(known, key)) {
       out.push(childPath);
       continue;
     }
 
-    collectUnknownKeys(child, fields[key] as KnownConfigKeys, childPath, out);
+    const childKnown = known[key];
+
+    if (childKnown === undefined) continue;
+    collectUnknownKeys(child, childKnown, childPath, out);
   }
 }
 

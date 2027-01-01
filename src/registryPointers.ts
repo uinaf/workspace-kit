@@ -1,6 +1,7 @@
 import { posix } from "node:path";
 import { portablePathIdentity } from "./config.ts";
 import type { RegistryConfig } from "./config.ts";
+import { isRecord } from "./lib/validation.ts";
 import { readRegistry, source } from "./readRegistry.ts";
 import {
   readWorkspaceDirectory,
@@ -13,10 +14,6 @@ import {
 export type PointersResult = { planned: Array<string> };
 
 const SAFE_CATEGORY = /^[A-Za-z0-9][A-Za-z0-9_-]*$/;
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-  return typeof value === "object" && value !== null && !Array.isArray(value);
-}
 
 function marker(file: string): string {
   return `Generated from \`${file}\` by \`workspace-kit registry pointers\`; edit the registry, then rerun it.`;
