@@ -35,6 +35,7 @@
     "@uinaf/oxlint-config": "3.0.0",
     "@vitest/coverage-v8": "catalog:",
     "c8": "12.0.0",
+    "skills": "1.12.2",
     "typescript": "^7.0.2",
     "vite": "catalog:",
     "vite-plus": "catalog:"

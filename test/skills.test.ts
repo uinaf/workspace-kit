@@ -12,12 +12,18 @@ import {
 import { join } from "node:path";
 import { test } from "vite-plus/test";
 import type { SkillsConfig } from "../src/config.ts";
-import { SKILLS_CLI_VERSION, syncWorkspaceSkills, workspaceSkillErrors } from "../src/skills.ts";
+import { syncWorkspaceSkills, workspaceSkillErrors } from "../src/skills.ts";
 import type { SkillsRunner } from "../src/skills.ts";
 import { tempDir } from "./temp-dir.ts";
 
 const repositoryRoot = join(import.meta.dirname, "..");
 const cli = join(repositoryRoot, "src", "cli.ts");
+
+const rootPackageJson = JSON.parse(readFileSync(join(repositoryRoot, "package.json"), "utf8")) as {
+  devDependencies: { skills: string };
+};
+
+const skillsCli = `skills@${rootPackageJson.devDependencies.skills}`;
 const config: SkillsConfig = { manifest: "skills/skills.json" };
 
 function scratch(): string {
@@ -236,7 +242,7 @@ test("workspace skill sync owns links and delegates remote installation to skill
       command: "npx",
       args: [
         "--yes",
-        `skills@${SKILLS_CLI_VERSION}`,
+        skillsCli,
         "add",
         "fixture/skills",
         "--skill",
@@ -294,27 +300,11 @@ test("workspace skill sync removes only retired skills recorded in its lock", ()
 
   assert.deepEqual(syncWorkspaceSkills(root, config, runner), []);
   assert.deepEqual(calls, [
+    ["--yes", skillsCli, "remove", "older-skill", "--agent", "universal", "--yes"],
+    ["--yes", skillsCli, "remove", "retired-skill", "--agent", "universal", "--yes"],
     [
       "--yes",
-      `skills@${SKILLS_CLI_VERSION}`,
-      "remove",
-      "older-skill",
-      "--agent",
-      "universal",
-      "--yes",
-    ],
-    [
-      "--yes",
-      `skills@${SKILLS_CLI_VERSION}`,
-      "remove",
-      "retired-skill",
-      "--agent",
-      "universal",
-      "--yes",
-    ],
-    [
-      "--yes",
-      `skills@${SKILLS_CLI_VERSION}`,
+      skillsCli,
       "add",
       "fixture/current",
       "--skill",

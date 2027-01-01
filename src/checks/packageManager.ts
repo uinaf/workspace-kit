@@ -1,8 +1,6 @@
 import type { PackageManagerConfig } from "../config.ts";
 import { readWorkspaceText, workspaceLstat } from "../lib/workspaceFs.ts";
 
-export const CONSUMER_PACKAGE_MANAGER = "pnpm@12.0.0";
-
 const FOREIGN_LOCKFILES = ["package-lock.json", "yarn.lock"] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {

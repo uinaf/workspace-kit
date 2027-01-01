@@ -1,4 +1,5 @@
 import { spawnSync } from "node:child_process";
+import packageJson from "../package.json" with { type: "json" };
 import type { SkillsConfig } from "./config.ts";
 import {
   createWorkspaceLink,
@@ -10,8 +11,6 @@ import {
   workspaceLstat,
   writeWorkspaceText,
 } from "./lib/workspaceFs.ts";
-
-export const SKILLS_CLI_VERSION = "1.12.2";
 
 type RemoteSkill = { name: string; source: string };
 
@@ -26,6 +25,7 @@ type SkillLock = { skills: Record<string, unknown> };
 type ManagedSkillLock = Map<string, string>;
 
 const MANAGED_SKILLS_LOCK = "skills/workspace-kit-lock.json";
+const SKILLS_CLI = `skills@${packageJson.devDependencies.skills}`;
 
 const GITHUB_SOURCE =
   /^(?!\.{1,2}\/)(?!.*\/\.{1,2}$)(?!.*\.git$)[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?\/[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?$/;
@@ -566,15 +566,7 @@ export function syncWorkspaceSkills(
     if (skill.action === "remove") {
       const result = run(
         command,
-        [
-          "--yes",
-          `skills@${SKILLS_CLI_VERSION}`,
-          "remove",
-          skill.name,
-          "--agent",
-          "universal",
-          "--yes",
-        ],
+        ["--yes", SKILLS_CLI, "remove", skill.name, "--agent", "universal", "--yes"],
         options,
       );
 
@@ -620,7 +612,7 @@ export function syncWorkspaceSkills(
       command,
       [
         "--yes",
-        `skills@${SKILLS_CLI_VERSION}`,
+        SKILLS_CLI,
         "add",
         skill.source,
         "--skill",

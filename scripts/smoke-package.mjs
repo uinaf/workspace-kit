@@ -17,7 +17,7 @@ const repoRoot = resolve(import.meta.dirname, "..");
 const npm = "npm";
 const scratch = mkdtempSync(join(tmpdir(), "workspace-kit-package-smoke-"));
 
-function run(command, args, cwd) {
+function run(command, args, cwd, env = {}) {
   const result = spawnSync(command, args, {
     cwd,
     encoding: "utf8",
@@ -25,6 +25,7 @@ function run(command, args, cwd) {
       ...gitEnvironmentForRepository(),
       npm_config_cache: join(scratch, "npm-cache"),
       npm_config_update_notifier: "false",
+      ...env,
     },
   });
 
@@ -142,7 +143,8 @@ try {
   const fixturePackage = JSON.parse(readFileSync(join(fixtureDir, "package.json"), "utf8"));
   assert.equal(fixturePackage.devDependencies["@uinaf/workspace-kit"], sourceVersion);
   assert.equal(fixturePackage.scripts.verify, "workspace-kit verify");
-  assert.match(fixturePackage.packageManager, /^pnpm@\d+\.\d+\.\d+$/);
+  assert.deepEqual(fixturePackage.engines, { node: stagedManifest.engines.node });
+  assert.equal(fixturePackage.packageManager, stagedManifest.packageManager);
   assert.equal(config.packageManager.enforce, true);
   const hook = readFileSync(join(fixtureDir, ".githooks", "pre-commit"), "utf8");
   assert.match(hook, /pnpm verify/);
@@ -184,6 +186,46 @@ try {
       null,
       2,
     )}\n`,
+  );
+  run(process.execPath, [installedCli, "skills", "check"], fixtureDir);
+  rmSync(join(fixtureDir, ".agents", "skills", "fixture-skill"), { recursive: true });
+  const fakeBin = join(scratch, "bin");
+  const skillsArgs = join(scratch, "skills-args.txt");
+  mkdirSync(fakeBin);
+  const fakeNpx = join(fakeBin, "npx");
+  writeFileSync(
+    fakeNpx,
+    `#!/bin/sh
+set -eu
+printf '%s\\n' "$*" > "$SKILLS_ARGS_FILE"
+mkdir -p .agents/skills/fixture-skill
+cat > .agents/skills/fixture-skill/SKILL.md <<'EOF'
+---
+name: fixture-skill
+description: Packaged smoke fixture.
+---
+EOF
+cat > skills-lock.json <<'EOF'
+{
+  "version": 1,
+  "skills": {
+    "fixture-skill": {
+      "source": "fixture/skills",
+      "computedHash": "dependency-owned"
+    }
+  }
+}
+EOF
+`,
+    { mode: 0o755 },
+  );
+  run(process.execPath, [installedCli, "skills", "sync"], fixtureDir, {
+    PATH: `${fakeBin}:${process.env.PATH ?? ""}`,
+    SKILLS_ARGS_FILE: skillsArgs,
+  });
+  assert.equal(
+    readFileSync(skillsArgs, "utf8").trim(),
+    `--yes skills@${stagedManifest.devDependencies.skills} add fixture/skills --skill fixture-skill --agent universal --copy --yes`,
   );
   run(process.execPath, [installedCli, "skills", "check"], fixtureDir);
   run(process.execPath, [installedCli, "wiki", "check"], fixtureDir);

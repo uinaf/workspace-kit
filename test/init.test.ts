@@ -46,14 +46,21 @@ for (const profile of ["personal", "runtime", "work"] as const) {
       const packageJson = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
         scripts: Record<string, string>;
         devDependencies: Record<string, string>;
+        engines: { node: string };
+        packageManager: string;
+      };
+
+      const rootPackageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
+        engines: { node: string };
         packageManager: string;
       };
 
       assert.equal(packageJson.devDependencies["@uinaf/workspace-kit"], kitVersion());
+      assert.deepEqual(packageJson.engines, rootPackageJson.engines);
+      assert.equal(packageJson.packageManager, rootPackageJson.packageManager);
       assert.equal(packageJson.scripts.doctor, "workspace-kit doctor");
       assert.equal(packageJson.scripts.test, "pnpm verify");
       assert.equal(packageJson.scripts.verify, "workspace-kit verify");
-      assert.equal(packageJson.packageManager, "pnpm@12.0.0");
       assert.equal(packageJson.scripts["registry:check"], "workspace-kit registry validate");
       assert.equal(packageJson.scripts["registry:clone"], "workspace-kit registry clone");
       assert.equal(packageJson.scripts["registry:status"], "workspace-kit registry status");
@@ -287,6 +294,25 @@ test("init stops before scaffolding around an incompatible existing package", ()
     /package.json is not compatible.*existing-workspace adoption steps/,
   );
   assert.equal(existsSync(join(dir, "AGENTS.md")), false);
+});
+
+test("init accepts an existing workspace with another pnpm pin", () => {
+  const dir = scratchDirectory("init-existing-pnpm-");
+  initWorkspace(dir, "work");
+
+  const manifest = JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as {
+    packageManager: string;
+  };
+
+  manifest.packageManager = "pnpm@1.2.3";
+  writeFileSync(join(dir, "package.json"), `${JSON.stringify(manifest, null, 2)}\n`);
+
+  assert.equal(initWorkspace(dir, "work").created.length, 0);
+  assert.equal(
+    (JSON.parse(readFileSync(join(dir, "package.json"), "utf8")) as { packageManager: string })
+      .packageManager,
+    manifest.packageManager,
+  );
 });
 
 test("init refuses a matching package that is missing the pnpm pin", () => {
