@@ -29,12 +29,14 @@ function git(repoRoot: string, args: Array<string>): GitResult {
   };
 }
 
-function record(value: unknown): Record<string, unknown> {
-  if (!value || typeof value !== "object" || Array.isArray(value)) {
-    throw new Error("contract must be an object");
-  }
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return value !== null && typeof value === "object" && !Array.isArray(value);
+}
 
-  return value as Record<string, unknown>;
+function record(value: unknown): Record<string, unknown> {
+  if (!isRecord(value)) throw new Error("contract must be an object");
+
+  return value;
 }
 
 function text(value: unknown, field: string): string {
@@ -45,12 +47,14 @@ function text(value: unknown, field: string): string {
   return value;
 }
 
-function textList(value: unknown, field: string): Array<string> {
-  if (!Array.isArray(value) || value.some((item) => typeof item !== "string")) {
-    throw new Error(`${field} must be an array of strings`);
-  }
+function isStringList(value: unknown): value is Array<string> {
+  return Array.isArray(value) && value.every((item) => typeof item === "string");
+}
 
-  return value as Array<string>;
+function textList(value: unknown, field: string): Array<string> {
+  if (!isStringList(value)) throw new Error(`${field} must be an array of strings`);
+
+  return value;
 }
 
 export function loadContract(repoRoot = ".", file = "workspace.contract.json"): Contract {

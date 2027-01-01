@@ -49,6 +49,34 @@ test("loadContract fails fast in field order", () => {
   assert.throws(() => loadContract(dir), /sharedAncestor must be a non-empty string/);
 });
 
+test("loadContract rejects non-object contracts and non-string path lists", () => {
+  const dir = scratch("contract-shape-");
+
+  const write = (value: unknown) =>
+    writeFileSync(join(dir, "workspace.contract.json"), JSON.stringify(value));
+
+  write([]);
+  assert.throws(() => loadContract(dir), /contract must be an object/);
+
+  write({
+    repository: "a/b",
+    peerRepository: "c/d",
+    sharedAncestor: "a".repeat(40),
+    requiredOwnerPaths: "AGENTS.md",
+    forbiddenOwnerPaths: [],
+  });
+  assert.throws(() => loadContract(dir), /requiredOwnerPaths must be an array of strings/);
+
+  write({
+    repository: "a/b",
+    peerRepository: "c/d",
+    sharedAncestor: "a".repeat(40),
+    requiredOwnerPaths: ["AGENTS.md", 1],
+    forbiddenOwnerPaths: [],
+  });
+  assert.throws(() => loadContract(dir), /requiredOwnerPaths must be an array of strings/);
+});
+
 test("contract reports missing origin and non-hex ancestor", () => {
   const dir = scratch("origin-");
   execSync("git init -q", { cwd: dir });
