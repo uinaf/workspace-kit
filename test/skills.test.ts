@@ -180,6 +180,24 @@ test("workspace skill declarations reject malformed ownership boundaries", () =>
   ]);
 });
 
+test("workspace skill check rejects malformed front matter scalars and lock entries", () => {
+  const malformed = scratch();
+  writeSkill(malformed, "skills", "local-skill", 'name: "bad\\q"\ndescription: Fixture');
+  writeManifest(malformed, []);
+  assert.deepEqual(workspaceSkillErrors(malformed, config), [
+    "skills/local-skill/SKILL.md declares name <missing>, expected local-skill",
+  ]);
+
+  const lock = greenWorkspace();
+  writeFileSync(
+    join(lock, "skills-lock.json"),
+    JSON.stringify({ version: 1, skills: { "remote-skill": { source: 42 } } }),
+  );
+  assert.deepEqual(workspaceSkillErrors(lock, config), [
+    "skills-lock.json records remote-skill from 42, expected fixture/skills",
+  ]);
+});
+
 test("workspace skill check rejects legacy and stale managed links", () => {
   const legacy = scratch();
   writeSkill(legacy, "skills", "local-skill");
