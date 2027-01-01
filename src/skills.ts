@@ -11,8 +11,6 @@ import {
   writeWorkspaceText,
 } from "./lib/workspaceFs.ts";
 
-export const SKILLS_CLI_VERSION = "1.12.2";
-
 type RemoteSkill = { name: string; source: string };
 
 type Retirement = RemoteSkill & { action: "remove" | "forget" };
@@ -568,7 +566,7 @@ export function syncWorkspaceSkills(
         command,
         [
           "--yes",
-          `skills@${SKILLS_CLI_VERSION}`,
+          "skills",
           "remove",
           skill.name,
           "--agent",
@@ -620,7 +618,7 @@ export function syncWorkspaceSkills(
       command,
       [
         "--yes",
-        `skills@${SKILLS_CLI_VERSION}`,
+        "skills",
         "add",
         skill.source,
         "--skill",

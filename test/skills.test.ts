@@ -12,7 +12,7 @@ import {
 import { join } from "node:path";
 import { test } from "vite-plus/test";
 import type { SkillsConfig } from "../src/config.ts";
-import { SKILLS_CLI_VERSION, syncWorkspaceSkills, workspaceSkillErrors } from "../src/skills.ts";
+import { syncWorkspaceSkills, workspaceSkillErrors } from "../src/skills.ts";
 import type { SkillsRunner } from "../src/skills.ts";
 import { tempDir } from "./temp-dir.ts";
 
@@ -236,7 +236,7 @@ test("workspace skill sync owns links and delegates remote installation to skill
       command: "npx",
       args: [
         "--yes",
-        `skills@${SKILLS_CLI_VERSION}`,
+        "skills",
         "add",
         "fixture/skills",
         "--skill",
@@ -296,7 +296,7 @@ test("workspace skill sync removes only retired skills recorded in its lock", ()
   assert.deepEqual(calls, [
     [
       "--yes",
-      `skills@${SKILLS_CLI_VERSION}`,
+      "skills",
       "remove",
       "older-skill",
       "--agent",
@@ -305,7 +305,7 @@ test("workspace skill sync removes only retired skills recorded in its lock", ()
     ],
     [
       "--yes",
-      `skills@${SKILLS_CLI_VERSION}`,
+      "skills",
       "remove",
       "retired-skill",
       "--agent",
@@ -314,7 +314,7 @@ test("workspace skill sync removes only retired skills recorded in its lock", ()
     ],
     [
       "--yes",
-      `skills@${SKILLS_CLI_VERSION}`,
+      "skills",
       "add",
       "fixture/current",
       "--skill",

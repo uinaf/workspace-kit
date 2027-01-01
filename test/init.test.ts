@@ -47,18 +47,18 @@ for (const profile of ["personal", "runtime", "work"] as const) {
         scripts: Record<string, string>;
         devDependencies: Record<string, string>;
         engines: { node: string };
-        packageManager: string;
       };
       const rootPackageJson = JSON.parse(readFileSync(join(root, "package.json"), "utf8")) as {
         engines: { node: string };
+        packageManager: string;
       };
 
       assert.equal(packageJson.devDependencies["@uinaf/workspace-kit"], kitVersion());
       assert.deepEqual(packageJson.engines, rootPackageJson.engines);
+      assert.equal(packageJson.packageManager, rootPackageJson.packageManager);
       assert.equal(packageJson.scripts.doctor, "workspace-kit doctor");
       assert.equal(packageJson.scripts.test, "pnpm verify");
       assert.equal(packageJson.scripts.verify, "workspace-kit verify");
-      assert.equal(packageJson.packageManager, "pnpm@12.0.0");
       assert.equal(packageJson.scripts["registry:check"], "workspace-kit registry validate");
       assert.equal(packageJson.scripts["registry:clone"], "workspace-kit registry clone");
       assert.equal(packageJson.scripts["registry:status"], "workspace-kit registry status");

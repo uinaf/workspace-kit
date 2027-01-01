@@ -62,7 +62,7 @@ Enable it with `"skills": {}` in `workspace.json`, then run
 - Sync validates every destination first and stops at the first conflict.
   Unmanaged directories, symlinks, and mismatched provenance need the owner
   to resolve them.
-- Remote entries install through a pinned `skills` CLI (project scope, copy
+- Remote entries install through the `skills` CLI (project scope, copy
   mode, telemetry off), which owns retrieval, security assessment, and
   hashes.
 - Sync removes a copy that left the manifest only when

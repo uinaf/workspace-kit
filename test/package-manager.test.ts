@@ -3,7 +3,7 @@ import { execSync, spawnSync } from "node:child_process";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "vite-plus/test";
-import { CONSUMER_PACKAGE_MANAGER, packageManagerErrors } from "../src/checks/packageManager.ts";
+import { packageManagerErrors } from "../src/checks/packageManager.ts";
 import { parseWorkspaceConfig } from "../src/config.ts";
 import { initWorkspace } from "../src/init.ts";
 import { tempDir } from "./temp-dir.ts";
@@ -58,10 +58,10 @@ test("package-manager check requires a pnpm@ pin and rejects foreign lockfiles",
     ["package.json: packageManager must be a pnpm@ pin"],
   );
 
-  writeFileSync(join(dir, "package.json"), '{"packageManager":"npm@11.16.0"}\n');
+  writeFileSync(join(dir, "package.json"), '{"packageManager":"npm@1.2.3"}\n');
   assert.deepEqual(
     inDir(dir, () => packageManagerErrors(enforced)),
-    ['package.json: packageManager must be a pnpm@ pin (got "npm@11.16.0")'],
+    ['package.json: packageManager must be a pnpm@ pin (got "npm@1.2.3")'],
   );
 
   writeFileSync(join(dir, "package.json"), '{"packageManager":"pnpm@"}\n');
@@ -76,16 +76,13 @@ test("package-manager check requires a pnpm@ pin and rejects foreign lockfiles",
     ['package.json: packageManager must be a pnpm@ pin (got "pnpm@latest")'],
   );
 
-  writeFileSync(join(dir, "package.json"), '{"packageManager":"pnpm@^12.0.0"}\n');
+  writeFileSync(join(dir, "package.json"), '{"packageManager":"pnpm@^1.2.3"}\n');
   assert.deepEqual(
     inDir(dir, () => packageManagerErrors(enforced)),
-    ['package.json: packageManager must be a pnpm@ pin (got "pnpm@^12.0.0")'],
+    ['package.json: packageManager must be a pnpm@ pin (got "pnpm@^1.2.3")'],
   );
 
-  writeFileSync(
-    join(dir, "package.json"),
-    `{"packageManager":"${CONSUMER_PACKAGE_MANAGER}+sha512-deadbeef"}\n`,
-  );
+  writeFileSync(join(dir, "package.json"), '{"packageManager":"pnpm@1.2.3+sha512-deadbeef"}\n');
   assert.deepEqual(
     inDir(dir, () => packageManagerErrors(enforced)),
     [],
@@ -172,7 +169,7 @@ test("package-manager enforcement stays off for existing configs without the fla
 
   delete config.packageManager;
   writeFileSync(join(dir, "workspace.json"), `${JSON.stringify(config, null, 2)}\n`);
-  writeFileSync(join(dir, "package.json"), '{"packageManager":"npm@11.16.0"}\n');
+  writeFileSync(join(dir, "package.json"), '{"packageManager":"npm@1.2.3"}\n');
   writeFileSync(join(dir, "package-lock.json"), "{}\n");
 
   const result = kit(dir, "doctor", "--json");

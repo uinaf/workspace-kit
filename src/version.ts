@@ -111,6 +111,22 @@ export function kitEngines(): { node: string } {
   throw new Error("package.json is missing engines.node");
 }
 
+export function kitPackageManager(): string {
+  const pkg: unknown = JSON.parse(
+    readFileSync(join(import.meta.dirname, "..", "package.json"), "utf8"),
+  );
+
+  if (pkg && typeof pkg === "object" && "packageManager" in pkg) {
+    const packageManager = pkg.packageManager;
+
+    if (typeof packageManager === "string" && packageManager !== "") {
+      return packageManager;
+    }
+  }
+
+  throw new Error("package.json is missing packageManager");
+}
+
 let sourceVersion: string | undefined;
 
 export function kitVersion(): string {
