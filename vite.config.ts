@@ -29,12 +29,7 @@ export default defineConfig({
     env,
     ignorePatterns: [...ignorePatterns, "parity/legacy/**", "parity/fixtures/**"],
     rules: {
-      "anti-slop/no-runtime-typeof": "off",
-      "anti-slop/no-unknown-parameters": "off",
-      "anti-slop/require-safety-comment-for-type-assertion": "off",
       curly: "off",
-      "quality/no-unknown-returns": "off",
-      "quality/no-unsafe-dictionary-type": "off",
     },
     overrides: [
       {
