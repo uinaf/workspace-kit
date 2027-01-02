@@ -2,42 +2,39 @@
 
 # uinaf/workspace-kit
 
-Config-driven validation and scaffolding for **agent workspaces**: git
-repositories that give coding agents a stable operating context. These are not
-package-manager workspaces. Runs on macOS and Linux.
+Create and check an agent workspace: a Git repository with instructions,
+project references and optional skills for coding agents. Package-manager
+workspaces are a separate concept.
 
 ## Install
 
-```bash
-pnpm add --save-dev --save-exact @uinaf/workspace-kit
-```
+On macOS or Linux, use pnpm, [a supported Node release](https://github.com/uinaf/workspace-kit/blob/main/package.json)
+(`engines.node`) and Git on `PATH`.
 
-Needs the Node range in `engines` and git on PATH. Run the project-local
-binary so contributors and CI use the pinned version.
+**New workspace:** in an empty directory, run:
 
-To start a new workspace, run this in an empty directory:
-
-```bash
+```sh
 pnpm dlx @uinaf/workspace-kit@latest init --profile personal
 pnpm install
 pnpm verify
 ```
 
-A repository that already has a `package.json` follows
-[Adopting an existing workspace](docs/convention.md#adopting-an-existing-workspace).
+Fill in the `AGENTS.md` TODOs before use. See [profiles](docs/convention.md#profiles-init)
+for `work`, `runtime` and `--wiki`.
+
+**Already have a `package.json`?** [Adopt the existing workspace](docs/convention.md#adopting-an-existing-workspace).
 
 ## Use
 
-```bash
-pnpm exec workspace-kit verify    # complete offline gate, local and CI
-pnpm exec workspace-kit --help    # every command
+Use the pinned CLI locally and in CI:
+
+```sh
+pnpm exec workspace-kit verify    # offline validation gate
+pnpm exec workspace-kit --help    # list commands on stderr and exit 2
 ```
 
-`workspace.json` selects the checks; an absent section disables its check.
-[docs/convention.md](docs/convention.md) holds the workspace layout, the
-configuration, and the output contract. Secret detection belongs in each
-workspace's own CI
-([security composition](docs/convention.md#repository-security-composition)).
+Choose checks in [workspace.json](docs/convention.md#configuration-reference-workspacejson).
+Run [secret detection](docs/convention.md#repository-security-composition) in your own CI.
 
 ## Contributing
 

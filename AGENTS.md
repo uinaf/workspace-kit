@@ -1,10 +1,7 @@
 # AGENTS.md
 
-`uinaf/workspace-kit` is the public, config-driven CLI that validates and
-scaffolds agent workspaces. It owns the portable mechanism and its docs;
-consumers own workspace policy, composition, and machine-global state.
-[docs/convention.md](docs/convention.md) is the user contract; it ships in
-the npm package and `init` points users at it.
+Keep policy, workspace composition and machine-global state with consumers.
+[The convention](docs/convention.md) ships on npm and `init` points to it.
 
 ## Hard rules
 
@@ -17,19 +14,10 @@ the npm package and `init` points users at it.
   `skills` CLI, `registry clone` and `registry pull` through `gh` and `git`.
 - macOS and Linux only. Reject Windows-shaped absolute paths as untrusted
   input.
-- **Parity is law.** The checks reproduce `parity/goldens/` byte-for-byte,
-  and new behavior ships config-gated and default-off. `parity/legacy/` and
-  `parity/fixtures/` are frozen; goldens change only by regeneration. Read
-  [parity/README.md](parity/README.md) before touching any check.
+- Before touching a check, read [the parity rules](parity/README.md).
+  Gate new behavior behind config and leave it off by default.
 
 ## Verify
 
-Setup is in [CONTRIBUTING.md](CONTRIBUTING.md#setup).
-
-```
-pnpm exec vp run verify                 # full gate
-pnpm exec vp test run --since-last-run  # fast unit loop (misses fs/git fixture edits)
-pnpm exec vp check --fix                # format and lint
-```
-
-Docs-only changes need no runtime proof.
+[Setup and checks](CONTRIBUTING.md#setup). Docs-only changes need no runtime proof.
+`pnpm exec vp test run --since-last-run` misses filesystem and Git fixture edits.

@@ -1,18 +1,15 @@
 # The agent workspace convention
 
-An **agent workspace** is a git repository that gives coding agents a stable
-operating context. `workspace-kit` validates its structure and scaffolds an
-owner-editable skeleton; the owner supplies content and policy. A workspace
-declares the layers it uses in `workspace.json`. An absent section disables
-its checks, and unknown files are always tolerated.
+You supply the workspace content and policy. Enable checks by adding sections
+to `workspace.json`. Omit a section to disable its checks. Extra files need
+no declaration, but checks such as the wiki index can still cover them.
 
 ## 1. Instructions
 
-One canonical `AGENTS.md` at the repo root, with `CLAUDE.md` as a regular
-file containing `@AGENTS.md`. `init` writes that file and replaces a
-`CLAUDE.md` symlink to `AGENTS.md` with it. Harness- and runtime-specific
-mechanics stay out of it. The check covers presence and any configured
-`links`; the owner reviews the prose.
+Keep instructions in the root `AGENTS.md`. Leave out harness and runtime
+mechanics. Make `CLAUDE.md` a regular file containing `@AGENTS.md`.
+Use `required` for presence. `links` requires a symlink to the configured
+target if the path exists. Missing links pass. Review the prose yourself.
 
 ## 2. Wiki (optional)
 
@@ -29,9 +26,8 @@ an index, and an optional log. `root` sets its directory (default `docs`).
   `## [YYYY-MM-DD] summary` and dates never go backwards.
 - The `registry.pointers.dir` tree is skipped; it carries its own index.
 
-Without `wiki`, the kit runs no memory checks. A runtime that keeps its own
-memory files (for example OpenClaw's `memory/YYYY-MM-DD.md` logs and
-`MEMORY.md`) omits `wiki`; those files stay ordinary authored content.
+Omit `wiki` for runtime-managed memory such as `memory/YYYY-MM-DD.md` and
+`MEMORY.md`. Other checks, including configured line limits, still apply.
 
 ## 3. Skills (optional)
 
@@ -45,7 +41,8 @@ source:
 }
 ```
 
-`workspace-kit skills sync` produces this layout:
+Enable `"skills": {}` in `workspace.json`, then run
+`pnpm exec workspace-kit skills sync`. The resulting layout:
 
 ```text
 skills/local-skill/                   authored source
@@ -55,9 +52,6 @@ skills/workspace-kit-lock.json        generated workspace-kit ownership
 .agents/skills/workspace-helper/      copied remote skill
 .claude/skills                        link to ../.agents/skills
 ```
-
-Enable it with `"skills": {}` in `workspace.json`, then run
-`pnpm exec workspace-kit skills sync`.
 
 - Sync validates every destination first and stops at the first conflict.
   Unmanaged directories, symlinks, and mismatched provenance need the owner
@@ -84,8 +78,7 @@ declarations, links, copies, and provenance offline; `doctor` runs it when
 2. Pin `packageManager` in `package.json` to an exact `pnpm@` version and add
    a `verify` script that runs `workspace-kit verify`.
 3. Declare the workspace's sections in `workspace.json`.
-4. Put authored skills in `skills/<name>/`, declare remote ones in
-   `skills/skills.json`, and run `skills sync`.
+4. If you use [skills](#3-skills-optional), declare them and sync them.
 5. Run `pnpm verify` and the repository's CI before deploying the checkout
    to a runtime.
 
@@ -184,7 +177,7 @@ to true only after the pin and lockfile match.
 
 - The real file is strict JSON without comments; every section is optional.
 - Runtime ignores unknown keys; `config validate` warns with their full paths.
-- Configured paths are repository-relative and stay inside the workspace.
+- Workspace file paths are repository-relative and stay inside the workspace.
   Components ending in a space or period are rejected; symlinked scan and
   output directories are rejected. Link targets may use `..` only when they
   resolve inside the workspace, and link paths must be unique ignoring case.
@@ -196,9 +189,9 @@ to true only after the pin and lockfile match.
 
 ## Output contract
 
-- Errors print one per line to stderr and exit 1. Success prints a terse
-  `<check> ok`, except a green handoff, which prints the eligible paths as a
-  list (parity-locked). Usage errors exit 2.
+- Text checks report errors on stderr, one per line. Exit 0 means success,
+  1 a failed check and 2 a usage error. Most checks print `<check> ok` on
+  success. A passing handoff lists the eligible paths (parity-locked).
 - `doctor --json` and `verify --json` each emit exactly one newline-terminated
   `{"status","failed","warnings","checks","errors"}` object on stdout and keep
   stderr empty, including configuration and operational failures. The object
@@ -212,7 +205,8 @@ to true only after the pin and lockfile match.
   registry is valid.
 - `registry pointers --check` prints each pending `would write` or
   `would delete` to stderr and exits 1 when any exist.
-- `registry validate` and `registry status` only read Git metadata.
+- `registry validate` checks the registry and local checkouts offline.
+  `registry status` also runs `git status -sb` in present checkouts.
   `registry clone` runs `gh repo clone`; `registry pull` runs
   `git pull --ff-only`.
 - `hooks install` sets `core.hooksPath` to `.githooks`.
@@ -224,25 +218,29 @@ Secret detection runs in the workspace's own CI. Add that workflow's path to
 
 ## Profiles (`init`)
 
-- In an empty directory, `init` scaffolds an instruction skeleton with TODO
-  markers, an exact local `@uinaf/workspace-kit` dev dependency, package
-  scripts, and the profile's files. Run `pnpm install`, then `pnpm verify`.
-- `init` never overwrites files. A re-run accepts a compatible
-  `package.json` and stops before writing on an incompatible one; adopt
-  those repositories with the steps above.
-- A re-run keeps the existing wiki choice. `--wiki` against a config without
+- [Install](../README.md#install) in an empty directory. `init` adds scripts
+  and pins `@uinaf/workspace-kit` as a dev dependency.
+- `init` skips existing files except for a migration: it replaces a `CLAUDE.md`
+  symlink to `AGENTS.md` or `./AGENTS.md` with the [regular file](#1-instructions).
+  When that file contains exactly `@AGENTS.md` and a newline, `init` removes
+  the matching symlink rule from `workspace.json`, even on a rerun.
+- Reruns require the profile scripts, the exact kit dev dependency and a
+  pnpm pin in any existing `package.json`. Otherwise `init` stops before
+  writing. [Adopt manually](#adopting-an-existing-workspace).
+- Reruns keep the wiki choice. `--wiki` against a config without
   `wiki`, or an unreadable config, fails before scaffolding.
 
 Profiles:
 
-- `work`: a launch-directory home repo with no personal files: `AGENTS.md`,
+- `work`: a home repo with no personal files: `AGENTS.md`,
   `CLAUDE.md` (`@AGENTS.md`), `package.json`, `docs/README.md`, `workspace.json`,
   an empty `projects.json` with no owner allowlist, its lifecycle scripts, and
   generated pointers in `docs/projects/`.
-- `personal`: everything in `work`, plus `README.md`, a handoff policy, a hook
+- `personal` (default): everything in `work`, plus `README.md`, a handoff policy, a hook
   installer, and a `verify` pre-commit hook.
 - `runtime`: everything in `personal`, plus `HEARTBEAT.md` and `IDENTITY.md`
-  placeholders for always-on runtime identities.
+  placeholders for always-on runtime identities. Declare and sync [skills](#3-skills-optional)
+  using the empty `skills/skills.json`, `.agents/skills/` and `.claude/skills` link.
 
 No profile declares a wiki by default. `--wiki` replaces `docs/README.md`
 with `docs/index.md` and `docs/log.md`, sets `"wiki": { "root": "docs" }`, and
@@ -251,13 +249,7 @@ adds a Knowledge section to `AGENTS.md` on how agents maintain the wiki.
 A fresh scaffold passes `verify`. Configure the ownership contract once an
 origin remote and a peer exist.
 
-Replace the `AGENTS.md` TODOs before using the workspace. The runtime profile
-also creates an empty `skills/skills.json`, `.agents/skills/`, and the
-`.claude/skills` link; declare and sync the runtime's skills there.
-
 ## Exact check semantics
 
-The executable specification is the repository's
-[`parity/`](https://github.com/uinaf/workspace-kit/tree/main/parity) goldens,
-which the contract and handoff checks reproduce byte-for-byte. Deliberate
-quirks are pinned in `test/unit.test.ts`.
+See the [parity rules](https://github.com/uinaf/workspace-kit/tree/main/parity)
+for contract and handoff output and `test/unit.test.ts` for deliberate quirks.

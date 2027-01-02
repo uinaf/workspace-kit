@@ -2,8 +2,8 @@
 
 ## Setup
 
-Needs git; [`package.json`](package.json) pins Node and pnpm. The toolchain is
-[Vite+](https://github.com/voidzero-dev/vite-plus) (`vp`).
+Use Git, Node from [`.node-version`](.node-version) and pnpm from [`package.json`](package.json).
+The toolchain is [Vite+](https://github.com/voidzero-dev/vite-plus) (`vp`).
 
 ```
 pnpm install --frozen-lockfile
