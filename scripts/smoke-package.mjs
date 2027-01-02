@@ -80,7 +80,14 @@ try {
   assert.equal(packed.version, sourceVersion);
   assert.deepEqual(
     packed.files.map((file) => file.path).sort(),
-    ["LICENSE", "README.md", "dist/cli.mjs", "docs/convention.md", "package.json"].sort(),
+    [
+      "LICENSE",
+      "README.md",
+      "assets/banner.webp",
+      "dist/cli.mjs",
+      "docs/convention.md",
+      "package.json",
+    ].sort(),
   );
   const archive = join(archiveDir, packed.filename);
 

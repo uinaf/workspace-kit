@@ -1,4 +1,4 @@
-![workspace-kit — validates and scaffolds agent workspaces.](https://uinaf.dev/og/banner/workspace-kit.png)
+![workspace-kit — validates and scaffolds agent workspaces.](assets/banner.webp)
 
 # uinaf/workspace-kit
 
