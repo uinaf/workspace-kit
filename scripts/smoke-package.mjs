@@ -10,7 +10,7 @@ import {
   writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, relative, resolve, sep } from "node:path";
+import { join, posix, relative, resolve, sep } from "node:path";
 import { gitEnvironmentForRepository } from "../src/lib/gitProcess.ts";
 
 const repoRoot = resolve(import.meta.dirname, "..");
@@ -90,6 +90,29 @@ try {
     ].sort(),
   );
   const archive = join(archiveDir, packed.filename);
+
+  const readme = run("tar", ["-xOzf", archive, "package/README.md"], repoRoot);
+
+  const images = [...readme.matchAll(/!\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)].flatMap(
+    ([, ref]) => {
+      const target = ref.replace(/[?#].*$/, "");
+
+      return /^[a-z][a-z0-9+.-]*:/i.test(target) || target.startsWith("/") || target.startsWith("#")
+        ? []
+        : [target];
+    },
+  );
+
+  assert.ok(images.length > 0, "README.md has no local images to check");
+
+  for (const image of images) {
+    const target = posix.normalize(decodeURI(image));
+
+    assert.ok(
+      !target.startsWith("../") && packed.files.some((file) => file.path === target),
+      `README.md image is missing from the archive: ${image}`,
+    );
+  }
 
   run(
     npm,
