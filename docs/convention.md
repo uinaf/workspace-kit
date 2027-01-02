@@ -9,7 +9,8 @@ no declaration, but checks such as the wiki index can still cover them.
 Keep instructions in the root `AGENTS.md`. Leave out harness and runtime
 mechanics. Make `CLAUDE.md` a regular file containing `@AGENTS.md`.
 Use `required` for presence. `links` requires a symlink to the configured
-target if the path exists. Missing links pass. Review the prose yourself.
+target if the path exists. List a link in `required` too if it must exist.
+Review the prose yourself.
 
 ## 2. Wiki (optional)
 
@@ -232,7 +233,7 @@ Secret detection runs in the workspace's own CI. Add that workflow's path to
 
 Profiles:
 
-- `work`: a home repo with no personal files: `AGENTS.md`,
+- `work`: a home repo for launching agents, with no personal files: `AGENTS.md`,
   `CLAUDE.md` (`@AGENTS.md`), `package.json`, `docs/README.md`, `workspace.json`,
   an empty `projects.json` with no owner allowlist, its lifecycle scripts, and
   generated pointers in `docs/projects/`.
