@@ -8,8 +8,9 @@ no declaration, but checks such as the wiki index can still cover them.
 
 Keep instructions in the root `AGENTS.md`. Leave out harness and runtime
 mechanics. Make `CLAUDE.md` a regular file containing `@AGENTS.md`.
-Use `required` for presence. `links` requires a symlink to the configured
-target if the path exists. List a link in `required` too if it must exist.
+In `doctor` and `verify`, `links` requires a symlink to the configured target
+if the path exists. `links check` also fails when it is missing.
+List a link in `required` too if it must exist for `doctor` and `verify`.
 Review the prose yourself.
 
 ## 2. Wiki (optional)
@@ -191,8 +192,9 @@ to true only after the pin and lockfile match.
 ## Output contract
 
 - Text checks report errors on stderr, one per line. Exit 0 means success,
-  1 a failed check and 2 a usage error. Most checks print `<check> ok` on
-  success. A passing handoff lists the eligible paths (parity-locked).
+  1 a failed check or any other error, such as an invalid config, and 2 a
+  usage error. Most checks print `<check> ok` on success. A passing handoff
+  lists the eligible paths (parity-locked).
 - `doctor --json` and `verify --json` each emit exactly one newline-terminated
   `{"status","failed","warnings","checks","errors"}` object on stdout and keep
   stderr empty, including configuration and operational failures. The object
@@ -208,6 +210,7 @@ to true only after the pin and lockfile match.
   `would delete` to stderr and exits 1 when any exist.
 - `registry validate` checks the registry and local checkouts offline.
   `registry status` also runs `git status -sb` in present checkouts.
+  Neither fetches, pulls or edits files in a checkout.
   `registry clone` runs `gh repo clone`; `registry pull` runs
   `git pull --ff-only`.
 - `hooks install` sets `core.hooksPath` to `.githooks`.
@@ -247,8 +250,9 @@ No profile declares a wiki by default. `--wiki` replaces `docs/README.md`
 with `docs/index.md` and `docs/log.md`, sets `"wiki": { "root": "docs" }`, and
 adds a Knowledge section to `AGENTS.md` on how agents maintain the wiki.
 
-A fresh scaffold passes `verify`. Configure the ownership contract once an
-origin remote and a peer exist.
+Replace the `AGENTS.md` TODOs before using the workspace. A fresh scaffold
+passes `verify` even while they remain. Configure the ownership contract
+once an origin remote and a peer exist.
 
 ## Exact check semantics
 

@@ -14,7 +14,8 @@ Keep policy, workspace composition and machine-global state with consumers.
   `skills` CLI, `registry clone` and `registry pull` through `gh` and `git`.
 - macOS and Linux only. Reject Windows-shaped absolute paths as untrusted
   input.
-- Before touching a check, read [the parity rules](parity/README.md).
+- Before touching a check or anything in `parity/`, read
+  [the parity rules](parity/README.md).
   Gate new behavior behind config and leave it off by default.
 
 ## Verify

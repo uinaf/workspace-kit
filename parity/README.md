@@ -5,8 +5,8 @@ Checks in `src/` must match the normalized goldens byte-for-byte
 
 - `legacy/`: frozen bun validators that `capture.ts` runs to produce the
   goldens. Fixes land in `src/`, never here.
-- `fixtures/` is frozen. [`scenarios.ts`](scenarios.ts) mutates `green-personal/`
-  for error cases and normalizes output.
+- `fixtures/` is frozen. [`scenarios.ts`](scenarios.ts) changes copies of
+  `green-personal/` for error cases and normalizes output.
 - `goldens/`: captured legacy output. Regenerate only. Never edit by hand.
 
 ## Regenerate
