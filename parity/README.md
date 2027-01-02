@@ -1,18 +1,17 @@
 # Parity oracle
 
-The TypeScript checks in `src/` reproduce these goldens byte-for-byte
+Checks in `src/` must match the normalized goldens byte-for-byte
 ([`test/golden-parity.test.ts`](../test/golden-parity.test.ts)).
 
 - `legacy/`: frozen bun validators that `capture.ts` runs to produce the
   goldens. Fixes land in `src/`, never here.
-- `fixtures/green-personal/`: one synthetic workspace that covers every green
-  path. [`scenarios.ts`](scenarios.ts) defines each error scenario as a
-  mutation of it, and owns the output normalization every comparison applies.
-- `goldens/`: captured legacy output. Never edit by hand.
+- `fixtures/` is frozen. [`scenarios.ts`](scenarios.ts) changes copies of
+  `green-personal/` for error cases and normalizes output.
+- `goldens/`: captured legacy output. Regenerate only. Never edit by hand.
 
 ## Regenerate
 
-Needs bun and git; CI never runs the legacy scripts.
+Requires Bun and Git. CI skips the legacy scripts. This deletes and recreates `parity/goldens/`.
 
 ```
 bun parity/capture.ts
